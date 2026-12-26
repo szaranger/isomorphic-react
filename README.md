@@ -1,38 +1,77 @@
-# React Isomorphic Demo app
+# isomorphic-javascript
 
-This project serves as either a **very simple** boilerplate to start building an isomorphic application in React.js.
+A boilerplate for an isomorphic React app (TypeScript, React 19, React Router, Vite, Express).
 
-Please see the [walkthrough](http://seanamarasinghe.com/developer/javascript/isomorphic-javascript/) for a more thorough explanation of the code.
+## Requirements
 
-## Stack
+- Node.js >= 20.11
 
-- React.js
-- Webpack
-- Express
-- react-router
-- Babel
-- EJS
+## Setup
 
-## Installation instructions
-
- In the project's directory, run the following commands:
-```
- $ npm install
- $ npm start
+```bash
+npm install
 ```
 
-In Windows npm can not yet run operation in parallel so we add in npm-run-all<br />
-Change the start command in package.json to:<br />
+## Development
 
-```
-"start": "npm-run-all --parallel watch-js dev-server server",
-```
-Now install the packages with the following commands:
+Starts the Express server with `tsx watch` and Vite middleware (HMR) on the same port:
 
-```
-$ npm install
-$ npm install --save-dev npm-run-all
-$ npm start
+```bash
+npm run dev
 ```
 
-When the servers are started, visit `http://localhost:8080` to see a Hello world page.
+Open [http://localhost:3000](http://localhost:3000).
+
+## Quality checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Run the full local check:
+
+```bash
+npm run check
+```
+
+## Production
+
+Build client and server:
+
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm start
+```
+
+## E2E smoke test
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Environment variables
+
+- `PORT` (default: `3000`)
+- `NODE_ENV` (`development` | `test` | `production`, default: `development`)
+- `LOG_LEVEL` (default: `debug` in dev/test, `info` in production)
+
+## Project structure
+
+- `src/client/entry.tsx` - client hydration entry (Vite)
+- `src/shared/` - shared React routes/components
+- `src/server/` - Express app, SSR streaming, config/logging
+- `tests/unit/` - Vitest + RTL + Supertest tests
+- `tests/e2e/` - Playwright smoke tests
+
+## License
+
+[MIT](http://isekivacenz.mit-license.org/)
