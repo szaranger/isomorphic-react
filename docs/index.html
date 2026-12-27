@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Isomorphic React — TypeScript SSR Boilerplate</title>
+    <meta
+      name="description"
+      content="A modern isomorphic React boilerplate with TypeScript, Vite, streaming SSR, React Router, and Express."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6f3ee;
+        --paper-warm: #f0ebe3;
+        --ink: #1c1f1a;
+        --ink-muted: #5a5f56;
+        --line: rgba(28, 31, 26, 0.12);
+        --moss: #2f5a45;
+        --moss-soft: #e7efe9;
+        --clay: #c96b4f;
+        --white: #fffdf9;
+        --radius: 4px;
+        --max: 1180px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "DM Sans", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+        line-height: 1.6;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(rgba(28,31,26,0.035) 1px, transparent 1px);
+        background-size: 28px 28px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      a { color: inherit; }
+      .wrap {
+        width: min(var(--max), calc(100% - 48px));
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Nav */
+      .nav {
+        padding: 28px 0;
+        border-bottom: 1px solid var(--line);
+        background: rgba(246,243,238,0.86);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        text-decoration: none;
+      }
+      .brand-mark {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--moss);
+      }
+      .brand-mark::before {
+        content: "◦ ";
+        color: var(--clay);
+      }
+      .brand-sub {
+        font-size: 13px;
+        color: var(--ink-muted);
+        display: none;
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+      .nav-links a {
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+      .nav-links a:hover { color: var(--ink); }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 22px;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid transparent;
+        cursor: pointer;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .btn-primary:hover { background: #2a2e27; }
+      .btn-outline {
+        border-color: var(--line);
+        color: var(--ink);
+        background: transparent;
+      }
+      .btn-outline:hover { background: rgba(28,31,26,0.04); }
+      .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+      /* Hero */
+      .hero {
+        padding: 88px 0 72px;
+        border-bottom: 1px solid var(--line);
+      }
+      .eyebrow {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--moss);
+        margin: 0 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 32px;
+        height: 1px;
+        background: var(--clay);
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 56px;
+        align-items: end;
+      }
+      h1 {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: clamp(48px, 7vw, 92px);
+        line-height: 0.96;
+        letter-spacing: -0.035em;
+        margin: 0;
+        font-weight: 400;
+        max-width: 900px;
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--moss);
+      }
+      .hero-lead {
+        font-size: 18px;
+        line-height: 1.75;
+        color: var(--ink-muted);
+        margin: 0 0 32px;
+        max-width: 480px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 36px;
+      }
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+      .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hero-meta .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--clay);
+      }
+
+      /* Code panel */
+      .code-panel {
+        background: #1e2320;
+        color: #e8ebe6;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(28,31,26,0.12);
+        transform: translateY(8px);
+      }
+      .code-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        color: #9aa39a;
+      }
+      .code-dots { display: flex; gap: 7px; }
+      .code-dots i {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: rgba(255,255,255,0.14);
+        font-style: normal;
+      }
+      .code-body {
+        padding: 24px 22px 28px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        line-height: 1.9;
+        overflow-x: auto;
+      }
+      .code-body pre { margin: 0; }
+      .t-dim { color: #7f8a80; }
+      .t-key { color: #a8c9a0; }
+      .t-str { color: #e8c9a0; }
+      .t-fn { color: #c9dce8; }
+      .t-accent { color: #e8b0a0; }
+
+      /* Signal strip */
+      .strip {
+        padding: 28px 0;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper-warm);
+      }
+      .strip-inner {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 36px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .strip-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+      .strip-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        font-size: 14px;
+        color: #3f4540;
+      }
+      .strip-items span { white-space: nowrap; }
+
+      /* Sections */
+      .section {
+        padding: 88px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .section-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 32px;
+        align-items: end;
+        margin-bottom: 48px;
+      }
+      .section-header h2 {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: clamp(34px, 4.5vw, 58px);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin: 10px 0 0;
+        font-weight: 400;
+      }
+      .section-header p {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 17px;
+        line-height: 1.8;
+        max-width: 520px;
+        justify-self: end;
+      }
+      .label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--moss);
+        margin: 0;
+      }
+
+      /* Feature grid */
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        border: 1px solid var(--line);
+        background: var(--line);
+      }
+      .feature {
+        background: var(--paper);
+        padding: 32px 30px 34px;
+        transition: background 0.25s ease;
+      }
+      .feature:hover { background: var(--white); }
+      .feature-num {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        color: var(--clay);
+        margin-bottom: 20px;
+        display: block;
+      }
+      .feature h3 {
+        font-size: 20px;
+        font-weight: 500;
+        margin: 0 0 12px;
+        letter-spacing: -0.01em;
+      }
+      .feature p {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 15px;
+        line-height: 1.75;
+      }
+
+      /* Stack / two-col */
+      .two-col {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 40px;
+        align-items: start;
+      }
+      .stack-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+      }
+      .stack-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .stack-list .name { font-weight: 500; }
+      .stack-list .detail {
+        color: var(--ink-muted);
+        text-align: right;
+        font-size: 14px;
+      }
+
+      .terminal {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .terminal-bar {
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        color: var(--ink-muted);
+        background: #fbf9f6;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .terminal-body {
+        padding: 26px 24px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        line-height: 2;
+      }
+      .terminal-body p { margin: 0; }
+      .prompt { color: var(--moss); user-select: none; }
+      .cmd { color: var(--ink); }
+      .comment { color: #8a8f86; }
+      .spacer { height: 10px; }
+
+      /* Architecture */
+      .arch {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .arch-card {
+        padding: 28px 0 0;
+        border-top: 1px solid var(--ink);
+      }
+      .arch-card .label { margin-bottom: 14px; display: block; }
+      .arch-card h3 {
+        font-size: 18px;
+        font-weight: 500;
+        margin: 0 0 10px;
+      }
+      .arch-card p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--ink-muted);
+      }
+      .arch-card code {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        background: rgba(28,31,26,0.05);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+
+      /* CTA */
+      .cta {
+        padding: 96px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .cta-box {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 64px 56px;
+        border-radius: 6px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 40px;
+        align-items: end;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-box::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        top: -80px;
+        width: 320px;
+        height: 320px;
+        border: 1px solid rgba(246,243,238,0.12);
+        border-radius: 50%;
+      }
+      .cta-box::before {
+        content: "";
+        position: absolute;
+        right: 40px;
+        top: 40px;
+        width: 320px;
+        height: 320px;
+        border: 1px solid rgba(246,243,238,0.08);
+        border-radius: 50%;
+      }
+      .cta-box .label { color: #a8c9a0; }
+      .cta-box h2 {
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: clamp(36px, 4.5vw, 60px);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin: 12px 0 0;
+        font-weight: 400;
+      }
+      .cta-box p {
+        color: #b8beb4;
+        font-size: 17px;
+        line-height: 1.8;
+        margin: 0 0 28px;
+        max-width: 420px;
+      }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+      .btn-light {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .btn-light:hover { background: #fff; }
+      .btn-ghost {
+        border-color: rgba(246,243,238,0.25);
+        color: var(--paper);
+      }
+      .btn-ghost:hover { background: rgba(246,243,238,0.08); }
+
+      /* Footer */
+      .footer {
+        padding: 32px 0 48px;
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .footer a { color: var(--ink); text-decoration: none; }
+      .footer a:hover { text-decoration: underline; }
+      .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
+
+      /* Responsive */
+      @media (max-width: 980px) {
+        .hero-grid, .section-header, .two-col, .cta-box {
+          grid-template-columns: 1fr;
+        }
+        .section-header p { justify-self: start; }
+        .features { grid-template-columns: 1fr; }
+        .arch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .code-panel { transform: none; }
+      }
+      @media (max-width: 680px) {
+        .wrap { width: min(var(--max), calc(100% - 40px)); }
+        .nav-links li:not(:last-child) { display: none; }
+        .hero { padding: 56px 0 52px; }
+        .section, .cta { padding: 64px 0; }
+        .cta-box { padding: 40px 28px; }
+        .arch { grid-template-columns: 1fr; gap: 28px; }
+        .hero-lead { font-size: 17px; }
+        .brand-sub { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#">
+          <span class="brand-mark">isomorphic-react</span>
+          <span class="brand-sub">SSR boilerplate</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#stack">Stack</a></li>
+          <li><a href="#quick-start">Quick start</a></li>
+          <li>
+            <a class="btn btn-primary" href="https://github.com/szaranger/isomorphic-react">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10Z"/></svg>
+              View on GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <header class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Open-source boilerplate</p>
+        <div class="hero-grid">
+          <div>
+            <h1>One app.<br /><em>Server &amp; client.</em></h1>
+          </div>
+          <div>
+            <p class="hero-lead">
+              A modern isomorphic React starter built with TypeScript, Vite, and Express.
+              Render on the server, hydrate on the client, and ship with a stack that makes sense.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://github.com/szaranger/isomorphic-react">
+                Get the code
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-outline" href="#quick-start">Quick start</a>
+            </div>
+            <div class="hero-meta">
+              <span><span class="dot"></span>React 19</span>
+              <span><span class="dot"></span>TypeScript</span>
+              <span><span class="dot"></span>Streaming SSR</span>
+              <span><span class="dot"></span>Vite HMR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="strip">
+      <div class="wrap strip-inner">
+        <span class="strip-label">Built with</span>
+        <div class="strip-items">
+          <span>React 19</span>
+          <span>React Router 7</span>
+          <span>TypeScript</span>
+          <span>Vite</span>
+          <span>Express</span>
+          <span>Vitest</span>
+          <span>Playwright</span>
+          <span>Biome</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="label">What’s inside</p>
+            <h2>The essentials, done properly.</h2>
+          </div>
+          <p>
+            Not a framework. Not a pile of configs. Just a clear, modern foundation for
+            building React apps that render on both sides of the wire.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <span class="feature-num">01</span>
+            <h3>Streaming SSR</h3>
+            <p>
+              Server-side rendering with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(28,31,26,0.05);padding:2px 6px;border-radius:3px;">renderToPipeableStream</code>
+              sends HTML fast, then hydrates seamlessly on the client.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">02</span>
+            <h3>One dev server</h3>
+            <p>
+              Express and Vite middleware run together. Edit a component, get HMR, and keep
+              server rendering in the loop — no split-brain dev setup.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">03</span>
+            <h3>Type-safe end to end</h3>
+            <p>
+              TypeScript across client, shared routes, and server. Strict config, NodeNext
+              modules, and real types for React and Express.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">04</span>
+            <h3>Real routing</h3>
+            <p>
+              React Router handles navigation on the client and static matching on the server,
+              including proper 404 responses for unknown paths.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">05</span>
+            <h3>Production-minded</h3>
+            <p>
+              Security headers, compression, cached assets, structured logs, env validation,
+              and graceful shutdown — the boring stuff you’ll be glad is there.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">06</span>
+            <h3>Tested &amp; checked</h3>
+            <p>
+              Vitest, React Testing Library, Supertest, and Playwright smoke tests, plus
+              Biome and GitHub Actions CI out of the box.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="stack">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="label">The stack</p>
+            <h2>Modern tools, small surface area.</h2>
+          </div>
+          <p>
+            Every dependency earns its place. The result is a codebase you can read in one
+            sitting and extend without fighting.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <ul class="stack-list">
+            <li><span class="name">React 19</span><span class="detail">UI + hydration</span></li>
+            <li><span class="name">React Router 7</span><span class="detail">Client &amp; server routing</span></li>
+            <li><span class="name">TypeScript</span><span class="detail">Strict, ESM/NodeNext</span></li>
+            <li><span class="name">Vite</span><span class="detail">Client build + dev HMR</span></li>
+            <li><span class="name">Express</span><span class="detail">HTTP server + SSR</span></li>
+            <li><span class="name">Pino</span><span class="detail">Structured logging</span></li>
+            <li><span class="name">Vitest + Playwright</span><span class="detail">Unit, integration, e2e</span></li>
+            <li><span class="name">Biome</span><span class="detail">Lint + format</span></li>
+          </ul>
+
+          <div class="code-panel" aria-label="Project structure preview">
+            <div class="code-bar">
+              <div class="code-dots"><i></i><i></i><i></i></div>
+              <span>project structure</span>
+            </div>
+            <div class="code-body">
+<pre><span class="t-dim">src/</span>
+  <span class="t-key">client/</span><span class="t-dim">entry.tsx</span>        <span class="t-dim"># hydrate</span>
+  <span class="t-key">shared/</span><span class="t-dim">routes.tsx</span>       <span class="t-dim"># app routes</span>
+  <span class="t-key">shared/</span><span class="t-dim">components/</span>     <span class="t-dim"># UI</span>
+  <span class="t-key">server/</span><span class="t-dim">app.tsx</span>          <span class="t-dim"># express + SSR</span>
+  <span class="t-key">server/</span><span class="t-dim">server.tsx</span>       <span class="t-dim"># listen + shutdown</span>
+  <span class="t-key">server/</span><span class="t-dim">template.ts</span>      <span class="t-dim"># HTML shell</span>
+
+<span class="t-dim">tests/</span>
+  <span class="t-key">unit/</span>                   <span class="t-dim"># vitest + RTL</span>
+  <span class="t-key">e2e/</span>                    <span class="t-dim"># playwright</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="quick-start">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="label">Quick start</p>
+            <h2>Up and running in minutes.</h2>
+          </div>
+          <p>
+            Clone the repo, install dependencies, and start the dev server. You’ll have SSR,
+            HMR, and a clean project structure ready to build on.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span>terminal</span>
+              <span>local</span>
+            </div>
+            <div class="terminal-body">
+              <p><span class="comment"># clone and install</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">git clone https://github.com/szaranger/isomorphic-react.git</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">cd isomorphic-react</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm install</span></p>
+              <div class="spacer"></div>
+              <p><span class="comment"># start dev (Express + Vite HMR)</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run dev</span></p>
+              <div class="spacer"></div>
+              <p><span class="comment"># quality checks</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run lint</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run typecheck</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm test</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run build</span></p>
+            </div>
+          </div>
+
+          <div>
+            <p class="label" style="margin-bottom: 18px;">How it works</p>
+            <div class="arch" style="grid-template-columns: 1fr 1fr; gap: 28px 32px;">
+              <div class="arch-card">
+                <span class="label">Server</span>
+                <h3>Render</h3>
+                <p>Express matches the route, streams HTML with React, and injects the right client assets.</p>
+              </div>
+              <div class="arch-card">
+                <span class="label">Client</span>
+                <h3>Hydrate</h3>
+                <p>Vite’s bundled entry hydrates the same React tree in the browser for a live app.</p>
+              </div>
+              <div class="arch-card">
+                <span class="label">Shared</span>
+                <h3>One source</h3>
+                <p>Routes and components live in <code>src/shared</code> and run on both sides.</p>
+              </div>
+              <div class="arch-card">
+                <span class="label">Ship</span>
+                <h3>Build</h3>
+                <p><code>vite build</code> outputs hashed assets; the server serves them with caching.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div class="cta-box">
+          <div>
+            <p class="label">Open source</p>
+            <h2>Start with a solid foundation.</h2>
+          </div>
+          <div>
+            <p>
+              Fork it, shape it, make it yours. A practical starting point for isomorphic
+              React apps without the framework lock-in.
+            </p>
+            <div class="cta-actions">
+              <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">
+                View repository
+              </a>
+              <a class="btn btn-ghost" href="https://github.com/szaranger/isomorphic-react/blob/main/README.md">
+                Read the docs
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;">isomorphic-react</div>
+          <div>A TypeScript SSR boilerplate by <a href="https://github.com/szaranger">Sean Amarasinghe</a>.</div>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/szaranger/isomorphic-react">GitHub</a>
+          <a href="https://github.com/szaranger/isomorphic-react/issues">Issues</a>
+          <a href="https://github.com/szaranger/isomorphic-react/blob/main/LICENSE">MIT License</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
