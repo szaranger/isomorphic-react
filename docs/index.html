@@ -16,16 +16,18 @@
     />
     <style>
       :root {
-        --paper: #f6f3ee;
-        --paper-warm: #f0ebe3;
-        --ink: #1c1f1a;
-        --ink-muted: #5a5f56;
-        --line: rgba(28, 31, 26, 0.12);
-        --moss: #2f5a45;
-        --moss-soft: #e7efe9;
-        --clay: #c96b4f;
-        --white: #fffdf9;
-        --radius: 4px;
+        --paper: #20232a;
+        --paper-warm: #1a1d23;
+        --ink: #f5f7fa;
+        --ink-muted: #b3bcc7;
+        --line: rgba(97, 218, 251, 0.14);
+        --moss: #61dafb;
+        --moss-deep: #7ee7ff;
+        --clay: #61dafb;
+        --gold: #a8ecff;
+        --sky: #61dafb;
+        --white: #282c34;
+        --radius: 6px;
         --max: 1180px;
       }
 
@@ -35,7 +37,11 @@
         margin: 0;
         font-family: "DM Sans", system-ui, sans-serif;
         color: var(--ink);
-        background: var(--paper);
+        background:
+          radial-gradient(ellipse 900px 500px at 8% -5%, rgba(97, 218, 251, 0.18), transparent 70%),
+          radial-gradient(ellipse 700px 420px at 88% 10%, rgba(97, 218, 251, 0.10), transparent 70%),
+          radial-gradient(ellipse 500px 300px at 50% 60%, rgba(97, 218, 251, 0.06), transparent 70%),
+          linear-gradient(180deg, #1a1d23 0%, #20232a 40%, #1b1f26 100%);
         line-height: 1.6;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
@@ -44,7 +50,7 @@
         content: "";
         position: fixed;
         inset: 0;
-        background-image: radial-gradient(rgba(28,31,26,0.035) 1px, transparent 1px);
+        background-image: radial-gradient(rgba(97, 218, 251, 0.07) 1px, transparent 1px);
         background-size: 28px 28px;
         pointer-events: none;
         z-index: 0;
@@ -58,12 +64,11 @@
         z-index: 1;
       }
 
-      /* Nav */
       .nav {
-        padding: 28px 0;
-        border-bottom: 1px solid var(--line);
-        background: rgba(246,243,238,0.86);
-        backdrop-filter: blur(10px);
+        padding: 24px 0;
+        border-bottom: 1px solid rgba(97, 218, 251, 0.12);
+        background: rgba(32, 35, 42, 0.82);
+        backdrop-filter: blur(14px) saturate(120%);
         position: sticky;
         top: 0;
         z-index: 20;
@@ -86,17 +91,9 @@
         font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--moss);
+        color: var(--moss-deep);
       }
-      .brand-mark::before {
-        content: "◦ ";
-        color: var(--clay);
-      }
-      .brand-sub {
-        font-size: 13px;
-        color: var(--ink-muted);
-        display: none;
-      }
+      .brand-mark::before { content: "◦ "; color: var(--clay); }
       .nav-links {
         display: flex;
         align-items: center;
@@ -107,42 +104,65 @@
         font-size: 14px;
         color: var(--ink-muted);
       }
-      .nav-links a {
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
+      .nav-links a { text-decoration: none; transition: color 0.2s ease; }
       .nav-links a:hover { color: var(--ink); }
       .btn {
         display: inline-flex;
         align-items: center;
         gap: 10px;
         padding: 13px 22px;
-        border-radius: var(--radius);
+        border-radius: 999px;
         font-size: 14px;
         font-weight: 500;
         text-decoration: none;
-        transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
         border: 1px solid transparent;
         cursor: pointer;
       }
-      .btn:hover { transform: translateY(-1px); }
+      .btn:hover { transform: translateY(-2px); }
       .btn-primary {
-        background: var(--ink);
-        color: var(--paper);
+        background: linear-gradient(135deg, #3fc5e8 0%, #61dafb 100%);
+        color: #20232a;
+        box-shadow: 0 10px 28px rgba(97, 218, 251, 0.22);
       }
-      .btn-primary:hover { background: #2a2e27; }
+      .btn-primary:hover { box-shadow: 0 14px 34px rgba(97, 218, 251, 0.34); }
       .btn-outline {
-        border-color: var(--line);
+        border-color: rgba(97, 218, 251, 0.28);
         color: var(--ink);
-        background: transparent;
+        background: rgba(40, 44, 52, 0.55);
+        backdrop-filter: blur(6px);
       }
-      .btn-outline:hover { background: rgba(28,31,26,0.04); }
+      .btn-outline:hover { background: rgba(97, 218, 251, 0.08); border-color: rgba(97, 218, 251, 0.5); }
       .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
-      /* Hero */
       .hero {
-        padding: 88px 0 72px;
-        border-bottom: 1px solid var(--line);
+        padding: 96px 0 72px;
+        position: relative;
+        overflow: clip;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        width: 560px;
+        height: 560px;
+        right: -100px;
+        top: 40px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, rgba(97, 218, 251, 0.28), rgba(97, 218, 251, 0.06) 45%, transparent 72%);
+        filter: blur(10px);
+        pointer-events: none;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        width: 420px;
+        height: 420px;
+        left: 35%;
+        bottom: -120px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, rgba(97, 218, 251, 0.20), rgba(40, 44, 52, 0.0) 55%, transparent 75%);
+        filter: blur(8px);
+        pointer-events: none;
       }
       .eyebrow {
         font-family: "IBM Plex Mono", monospace;
@@ -159,33 +179,38 @@
         content: "";
         width: 32px;
         height: 1px;
-        background: var(--clay);
+        background: linear-gradient(90deg, #61dafb, transparent);
       }
       .hero-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
         gap: 56px;
         align-items: end;
+        position: relative;
       }
       h1 {
         font-family: "Instrument Serif", Georgia, serif;
-        font-size: clamp(48px, 7vw, 92px);
-        line-height: 0.96;
-        letter-spacing: -0.035em;
+        font-size: clamp(52px, 7.5vw, 98px);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
         margin: 0;
         font-weight: 400;
-        max-width: 900px;
+        max-width: 920px;
       }
       h1 em {
         font-style: italic;
-        color: var(--moss);
+        background: linear-gradient(120deg, #61dafb 0%, #a8ecff 45%, #61dafb 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-right: 0.05em;
       }
       .hero-lead {
         font-size: 18px;
-        line-height: 1.75;
+        line-height: 1.8;
         color: var(--ink-muted);
         margin: 0 0 32px;
-        max-width: 480px;
+        max-width: 500px;
       }
       .hero-actions {
         display: flex;
@@ -202,26 +227,31 @@
         font-size: 13px;
         color: var(--ink-muted);
       }
-      .hero-meta span {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-      }
+      .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
       .hero-meta .dot {
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: var(--clay);
+        width: 5px; height: 5px; border-radius: 50%;
+        background: linear-gradient(135deg, #61dafb, #a8ecff);
+        box-shadow: 0 0 10px rgba(97,218,251,0.6);
       }
 
-      /* Code panel */
       .code-panel {
-        background: #1e2320;
+        background: linear-gradient(180deg, #232a27 0%, #171d1b 100%);
         color: #e8ebe6;
-        border-radius: 6px;
+        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 24px 60px rgba(28,31,26,0.12);
-        transform: translateY(8px);
+        box-shadow: 0 30px 80px rgba(28,31,26,0.18), 0 0 0 1px rgba(255,255,255,0.06) inset;
+        transform: translateY(10px) rotate(-0.4deg);
+        position: relative;
+      }
+      .code-panel::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(168, 201, 160, 0.18), transparent 68%);
+        pointer-events: none;
       }
       .code-bar {
         display: flex;
@@ -235,29 +265,30 @@
       }
       .code-dots { display: flex; gap: 7px; }
       .code-dots i {
-        width: 10px; height: 10px; border-radius: 50%;
-        background: rgba(255,255,255,0.14);
-        font-style: normal;
+        width: 10px; height: 10px; border-radius: 50%; font-style: normal;
       }
+      .code-dots i:nth-child(1) { background: #e07a6a; }
+      .code-dots i:nth-child(2) { background: #e8c87a; }
+      .code-dots i:nth-child(3) { background: #8bc49a; }
       .code-body {
-        padding: 24px 22px 28px;
+        padding: 26px 24px 30px;
         font-family: "IBM Plex Mono", monospace;
         font-size: 13px;
-        line-height: 1.9;
+        line-height: 1.95;
         overflow-x: auto;
+        position: relative;
       }
       .code-body pre { margin: 0; }
       .t-dim { color: #7f8a80; }
-      .t-key { color: #a8c9a0; }
-      .t-str { color: #e8c9a0; }
+      .t-key { color: #a8d3a0; }
+      .t-str { color: #f0c9a0; }
       .t-fn { color: #c9dce8; }
-      .t-accent { color: #e8b0a0; }
 
-      /* Signal strip */
       .strip {
-        padding: 28px 0;
+        padding: 30px 0;
+        border-top: 1px solid var(--line);
         border-bottom: 1px solid var(--line);
-        background: var(--paper-warm);
+        background: linear-gradient(90deg, rgba(97,218,251,0.10), rgba(32,35,42,0.0) 30%, rgba(97,218,251,0.08) 70%, rgba(32,35,42,0.0));
       }
       .strip-inner {
         display: flex;
@@ -278,26 +309,28 @@
         flex-wrap: wrap;
         gap: 10px 28px;
         font-size: 14px;
-        color: #3f4540;
+        color: #cfd6df;
       }
-      .strip-items span { white-space: nowrap; }
+      .strip-items span { white-space: nowrap; position: relative; }
+      .strip-items span:not(:last-child)::after {
+        content: "·";
+        position: absolute;
+        right: -17px;
+        color: rgba(97,218,251,0.35);
+      }
 
-      /* Sections */
-      .section {
-        padding: 88px 0;
-        border-bottom: 1px solid var(--line);
-      }
+      .section { padding: 92px 0; position: relative; }
       .section-header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 32px;
         align-items: end;
-        margin-bottom: 48px;
+        margin-bottom: 52px;
       }
       .section-header h2 {
         font-family: "Instrument Serif", Georgia, serif;
-        font-size: clamp(34px, 4.5vw, 58px);
-        line-height: 1.05;
+        font-size: clamp(36px, 4.8vw, 60px);
+        line-height: 1.04;
         letter-spacing: -0.03em;
         margin: 10px 0 0;
         font-weight: 400;
@@ -319,20 +352,36 @@
         margin: 0;
       }
 
-      /* Feature grid */
       .features {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0;
-        border: 1px solid var(--line);
-        background: var(--line);
+        gap: 20px;
       }
       .feature {
-        background: var(--paper);
+        background: linear-gradient(180deg, rgba(40,44,52,0.96) 0%, rgba(32,35,42,0.92) 100%);
         padding: 32px 30px 34px;
-        transition: background 0.25s ease;
+        border: 1px solid rgba(97,218,251,0.12);
+        border-radius: 14px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+        position: relative;
+        overflow: hidden;
       }
-      .feature:hover { background: var(--white); }
+      .feature::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #61dafb, #a8ecff, #61dafb);
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+      .feature:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.28), 0 0 0 1px rgba(97,218,251,0.12);
+        border-color: rgba(97,218,251,0.32);
+      }
+      .feature:hover::before { opacity: 1; }
       .feature-num {
         font-family: "IBM Plex Mono", monospace;
         font-size: 12px;
@@ -353,7 +402,6 @@
         line-height: 1.75;
       }
 
-      /* Stack / two-col */
       .two-col {
         display: grid;
         grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -375,31 +423,28 @@
         font-size: 15px;
       }
       .stack-list .name { font-weight: 500; }
-      .stack-list .detail {
-        color: var(--ink-muted);
-        text-align: right;
-        font-size: 14px;
-      }
+      .stack-list .detail { color: var(--ink-muted); text-align: right; font-size: 14px; }
 
       .terminal {
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        background: linear-gradient(180deg, #2a2f38, #23272f);
+        border: 1px solid rgba(97,218,251,0.14);
+        border-radius: 14px;
         overflow: hidden;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.2);
       }
       .terminal-bar {
         padding: 14px 20px;
-        border-bottom: 1px solid var(--line);
+        border-bottom: 1px solid rgba(97,218,251,0.1);
         font-family: "IBM Plex Mono", monospace;
         font-size: 12px;
         color: var(--ink-muted);
-        background: #fbf9f6;
+        background: linear-gradient(90deg, rgba(97,218,251,0.1), rgba(40,44,52,0.0));
         display: flex;
         justify-content: space-between;
         gap: 16px;
       }
       .terminal-body {
-        padding: 26px 24px;
+        padding: 28px 24px;
         font-family: "IBM Plex Mono", monospace;
         font-size: 13px;
         line-height: 2;
@@ -407,107 +452,100 @@
       .terminal-body p { margin: 0; }
       .prompt { color: var(--moss); user-select: none; }
       .cmd { color: var(--ink); }
-      .comment { color: #8a8f86; }
+      .comment { color: #7f8a96; }
       .spacer { height: 10px; }
 
-      /* Architecture */
       .arch {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 32px;
       }
       .arch-card {
-        padding: 28px 0 0;
-        border-top: 1px solid var(--ink);
+        padding: 26px 0 0;
+        border-top: 1px solid rgba(97,218,251,0.35);
       }
       .arch-card .label { margin-bottom: 14px; display: block; }
-      .arch-card h3 {
-        font-size: 18px;
-        font-weight: 500;
-        margin: 0 0 10px;
-      }
-      .arch-card p {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.75;
-        color: var(--ink-muted);
-      }
+      .arch-card h3 { font-size: 18px; font-weight: 500; margin: 0 0 10px; }
+      .arch-card p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-muted); }
       .arch-card code {
         font-family: "IBM Plex Mono", monospace;
         font-size: 12px;
-        background: rgba(28,31,26,0.05);
+        background: rgba(97,218,251,0.1);
+        color: #9be8ff;
         padding: 2px 6px;
-        border-radius: 3px;
+        border-radius: 4px;
       }
 
-      /* CTA */
-      .cta {
-        padding: 96px 0;
-        border-bottom: 1px solid var(--line);
-      }
+      .cta { padding: 96px 0 72px; }
       .cta-box {
-        background: var(--ink);
-        color: var(--paper);
-        padding: 64px 56px;
-        border-radius: 6px;
+        background:
+          radial-gradient(ellipse 500px 300px at 85% 20%, rgba(97, 218, 251, 0.22), transparent 60%),
+          radial-gradient(ellipse 400px 300px at 15% 80%, rgba(97, 218, 251, 0.12), transparent 60%),
+          linear-gradient(135deg, #16181d 0%, #282c34 45%, #1b1f26 100%);
+        color: #f4f7fa;
+        padding: 68px 58px;
+        border-radius: 20px;
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
         gap: 40px;
         align-items: end;
         position: relative;
         overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+        border: 1px solid rgba(97,218,251,0.14);
       }
       .cta-box::after {
         content: "";
         position: absolute;
-        right: -80px;
-        top: -80px;
-        width: 320px;
-        height: 320px;
-        border: 1px solid rgba(246,243,238,0.12);
+        right: -60px;
+        top: -60px;
+        width: 340px;
+        height: 340px;
+        border: 1px solid rgba(97,218,251,0.16);
         border-radius: 50%;
       }
       .cta-box::before {
         content: "";
         position: absolute;
-        right: 40px;
-        top: 40px;
-        width: 320px;
-        height: 320px;
-        border: 1px solid rgba(246,243,238,0.08);
+        right: 80px;
+        top: 80px;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(97,218,251,0.10);
         border-radius: 50%;
       }
-      .cta-box .label { color: #a8c9a0; }
+      .cta-box .label { color: #61dafb; }
       .cta-box h2 {
         font-family: "Instrument Serif", Georgia, serif;
-        font-size: clamp(36px, 4.5vw, 60px);
-        line-height: 1.05;
+        font-size: clamp(36px, 4.8vw, 62px);
+        line-height: 1.04;
         letter-spacing: -0.03em;
         margin: 12px 0 0;
         font-weight: 400;
       }
       .cta-box p {
-        color: #b8beb4;
+        color: #b8c3ce;
         font-size: 17px;
         line-height: 1.8;
         margin: 0 0 28px;
         max-width: 420px;
       }
-      .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: 14px; position: relative; }
       .btn-light {
-        background: var(--paper);
-        color: var(--ink);
+        background: linear-gradient(180deg, #61dafb, #4fcceb);
+        color: #20232a;
+        box-shadow: 0 8px 24px rgba(97,218,251,0.2);
       }
-      .btn-light:hover { background: #fff; }
+      .btn-light:hover { background: #7ee7ff; }
       .btn-ghost {
-        border-color: rgba(246,243,238,0.25);
-        color: var(--paper);
+        border-color: rgba(97,218,251,0.3);
+        color: #f4f7fa;
+        background: rgba(97,218,251,0.04);
       }
-      .btn-ghost:hover { background: rgba(246,243,238,0.08); }
+      .btn-ghost:hover { background: rgba(97,218,251,0.1); }
 
-      /* Footer */
       .footer {
-        padding: 32px 0 48px;
+        padding: 32px 0 52px;
         font-size: 14px;
         color: var(--ink-muted);
       }
@@ -522,25 +560,21 @@
       .footer a:hover { text-decoration: underline; }
       .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
 
-      /* Responsive */
       @media (max-width: 980px) {
-        .hero-grid, .section-header, .two-col, .cta-box {
-          grid-template-columns: 1fr;
-        }
+        .hero-grid, .section-header, .two-col, .cta-box { grid-template-columns: 1fr; }
         .section-header p { justify-self: start; }
         .features { grid-template-columns: 1fr; }
-        .arch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .code-panel { transform: none; }
       }
       @media (max-width: 680px) {
         .wrap { width: min(var(--max), calc(100% - 40px)); }
         .nav-links li:not(:last-child) { display: none; }
-        .hero { padding: 56px 0 52px; }
+        .hero { padding: 58px 0 52px; }
         .section, .cta { padding: 64px 0; }
         .cta-box { padding: 40px 28px; }
         .arch { grid-template-columns: 1fr; gap: 28px; }
         .hero-lead { font-size: 17px; }
-        .brand-sub { display: none; }
+        .strip-items span:not(:last-child)::after { display: none; }
       }
     </style>
   </head>
@@ -548,8 +582,7 @@
     <nav class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href="#">
-          <span class="brand-mark">isomorphic-react</span>
-          <span class="brand-sub">SSR boilerplate</span>
+          <span class="brand-mark">Isomorphic React</span>
         </a>
         <ul class="nav-links">
           <li><a href="#features">Features</a></li>
@@ -564,6 +597,7 @@
         </ul>
       </div>
     </nav>
+
     <header class="hero">
       <div class="wrap">
         <p class="eyebrow">Open-source boilerplate</p>
@@ -627,66 +661,45 @@
           <article class="feature">
             <span class="feature-num">01</span>
             <h3>Streaming SSR</h3>
-            <p>
-              Server-side rendering with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(28,31,26,0.05);padding:2px 6px;border-radius:3px;">renderToPipeableStream</code>
-              sends HTML fast, then hydrates seamlessly on the client.
-            </p>
+            <p>Server-side rendering with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">renderToPipeableStream</code> sends HTML fast, then hydrates seamlessly on the client.</p>
           </article>
           <article class="feature">
             <span class="feature-num">02</span>
             <h3>One dev server</h3>
-            <p>
-              Express and Vite middleware run together. Edit a component, get HMR, and keep
-              server rendering in the loop — no split-brain dev setup.
-            </p>
+            <p>Express and Vite middleware run together. Edit a component, get HMR, and keep server rendering in the loop — no split-brain dev setup.</p>
           </article>
           <article class="feature">
             <span class="feature-num">03</span>
             <h3>Type-safe end to end</h3>
-            <p>
-              TypeScript across client, shared routes, and server. Strict config, NodeNext
-              modules, and real types for React and Express.
-            </p>
+            <p>TypeScript across client, shared routes, and server. Strict config, NodeNext modules, and real types for React and Express.</p>
           </article>
           <article class="feature">
             <span class="feature-num">04</span>
             <h3>Real routing</h3>
-            <p>
-              React Router handles navigation on the client and static matching on the server,
-              including proper 404 responses for unknown paths.
-            </p>
+            <p>React Router handles navigation on the client and static matching on the server, including proper 404 responses for unknown paths.</p>
           </article>
           <article class="feature">
             <span class="feature-num">05</span>
             <h3>Production-minded</h3>
-            <p>
-              Security headers, compression, cached assets, structured logs, env validation,
-              and graceful shutdown — the boring stuff you’ll be glad is there.
-            </p>
+            <p>Security headers, compression, cached assets, structured logs, env validation, and graceful shutdown — the boring stuff you’ll be glad is there.</p>
           </article>
           <article class="feature">
             <span class="feature-num">06</span>
             <h3>Tested &amp; checked</h3>
-            <p>
-              Vitest, React Testing Library, Supertest, and Playwright smoke tests, plus
-              Biome and GitHub Actions CI out of the box.
-            </p>
+            <p>Vitest, React Testing Library, Supertest, and Playwright smoke tests, plus Biome and GitHub Actions CI out of the box.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="stack">
+    <section class="section" id="stack" style="padding-top: 0;">
       <div class="wrap">
         <div class="section-header">
           <div>
             <p class="label">The stack</p>
             <h2>Modern tools, small surface area.</h2>
           </div>
-          <p>
-            Every dependency earns its place. The result is a codebase you can read in one
-            sitting and extend without fighting.
-          </p>
+          <p>Every dependency earns its place. The result is a codebase you can read in one sitting and extend without fighting.</p>
         </div>
 
         <div class="two-col">
@@ -723,17 +736,15 @@
         </div>
       </div>
     </section>
-    <section class="section" id="quick-start">
+
+    <section class="section" id="quick-start" style="padding-top: 0;">
       <div class="wrap">
         <div class="section-header">
           <div>
             <p class="label">Quick start</p>
             <h2>Up and running in minutes.</h2>
           </div>
-          <p>
-            Clone the repo, install dependencies, and start the dev server. You’ll have SSR,
-            HMR, and a clean project structure ready to build on.
-          </p>
+          <p>Clone the repo, install dependencies, and start the dev server. You’ll have SSR, HMR, and a clean project structure ready to build on.</p>
         </div>
 
         <div class="two-col">
@@ -761,7 +772,7 @@
 
           <div>
             <p class="label" style="margin-bottom: 18px;">How it works</p>
-            <div class="arch" style="grid-template-columns: 1fr 1fr; gap: 28px 32px;">
+            <div class="arch">
               <div class="arch-card">
                 <span class="label">Server</span>
                 <h3>Render</h3>
@@ -796,17 +807,10 @@
             <h2>Start with a solid foundation.</h2>
           </div>
           <div>
-            <p>
-              Fork it, shape it, make it yours. A practical starting point for isomorphic
-              React apps without the framework lock-in.
-            </p>
+            <p>Fork it, shape it, make it yours. A practical starting point for isomorphic React apps without the framework lock-in.</p>
             <div class="cta-actions">
-              <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">
-                View repository
-              </a>
-              <a class="btn btn-ghost" href="https://github.com/szaranger/isomorphic-react/blob/main/README.md">
-                Read the docs
-              </a>
+              <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">View repository</a>
+              <a class="btn btn-ghost" href="https://github.com/szaranger/isomorphic-react/blob/main/README.md">Read the docs</a>
             </div>
           </div>
         </div>
@@ -816,8 +820,8 @@
     <footer class="footer">
       <div class="wrap footer-inner">
         <div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;">isomorphic-react</div>
-          <div>A TypeScript SSR boilerplate by <a href="https://github.com/szaranger">Sean Amarasinghe</a>.</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px;">Isomorphic React</div>
+          <div>Built by <a href="https://github.com/szaranger">Sean Amarasinghe</a>.</div>
         </div>
         <div class="footer-links">
           <a href="https://github.com/szaranger/isomorphic-react">GitHub</a>
