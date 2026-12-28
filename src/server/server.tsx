@@ -14,7 +14,7 @@ async function main(): Promise<void> {
   const routesDir = moduleRoutesDir;
 
   if (config.nodeEnv === "development") {
-    // Dev uses Express adapter for Vite middleware/HMR.
+    // Dev uses a Node HTTP server with Vite middleware for HMR.
     const app = await createApp({ config, logger, rootDir });
     const server = app.listen(config.port, () => {
       logger.info({ port: config.port, env: config.nodeEnv }, "server listening");

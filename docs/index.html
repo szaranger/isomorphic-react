@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Isomorphic React — TypeScript SSR Boilerplate</title>
+    <title>Isomorphic React — The lightweight React SSR/SSG framework</title>
     <meta
       name="description"
-      content="A modern isomorphic React framework starter with TypeScript, Vite, file-based routing, data loaders/actions, streaming SSR, SSG, and Web-standard handlers."
+      content="Build fast React apps with file-based routing, data loaders/actions, streaming SSR, and static generation. Web-standard handlers, Vite-powered DX, and no heavy framework lock-in."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -655,28 +655,28 @@
           </div>
           <span class="hero-icon-label">React + SSR</span>
         </div>
-        <p class="eyebrow">Open-source boilerplate</p>
+        <p class="eyebrow">The lightweight React SSR/SSG framework</p>
         <div class="hero-grid">
           <div>
-            <h1>One app.<br /><em>Server &amp; client.</em></h1>
+            <h1>Ship React apps.<br /><em>Everywhere.</em></h1>
           </div>
           <div>
             <p class="hero-lead">
-              A modern isomorphic React starter built with TypeScript, Vite, and Express.
-              Render on the server, hydrate on the client, and ship with a stack that makes sense.
+              File-based routing, data loaders &amp; actions, streaming SSR, and static generation &mdash;
+              built on Web standards. The power of a real framework, without the weight.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="https://github.com/szaranger/isomorphic-react">
-                Get the code
+                Get started
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </a>
-              <a class="btn btn-outline" href="#quick-start">Quick start</a>
+              <a class="btn btn-outline" href="#quick-start">See the code</a>
             </div>
             <div class="hero-meta">
-              <span><span class="dot"></span>React 19</span>
-              <span><span class="dot"></span>TypeScript</span>
-              <span><span class="dot"></span>Streaming SSR</span>
-              <span><span class="dot"></span>Vite HMR</span>
+              <span><span class="dot"></span>File-based routes</span>
+              <span><span class="dot"></span>Loaders &amp; actions</span>
+              <span><span class="dot"></span>SSR + SSG</span>
+              <span><span class="dot"></span>Web-standard handler</span>
             </div>
           </div>
         </div>
@@ -685,16 +685,16 @@
 
     <div class="strip">
       <div class="wrap strip-inner">
-        <span class="strip-label">Built with</span>
+        <span class="strip-label">Built on</span>
         <div class="strip-items">
           <span>React 19</span>
           <span>React Router 7</span>
           <span>TypeScript</span>
           <span>Vite</span>
-          <span>Express</span>
+          <span>Web Request/Response</span>
+          <span>Node HTTP</span>
           <span>Vitest</span>
           <span>Playwright</span>
-          <span>Biome</span>
         </div>
       </div>
     </div>
@@ -704,10 +704,10 @@
         <div class="section-header">
           <div>
             <p class="label">What’s inside</p>
-            <h2>The essentials, done properly.</h2>
+            <h2>Framework power. Boilerplate simplicity.</h2>
           </div>
           <p>
-            A small, clear foundation that is growing into a framework: file-based routing, data loaders/actions, SSR, SSG, and Web-standard handlers.
+            Everything you need to build a real React product: routes, data, server rendering, and static output. Nothing you don't.
           </p>
         </div>
 
@@ -715,32 +715,32 @@
           <article class="feature">
             <span class="feature-num">01</span>
             <h3>File-based routing</h3>
-            <p>Routes live in <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">src/routes</code> (<code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">index</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">[id]</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">_layout</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">_404</code>) with manifest generation and conflict detection.</p>
+            <p>Drop a file in <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">src/routes</code> and get a route. Supports <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">[id]</code>, layouts, 404s, manifest generation, and conflict detection out of the box.</p>
           </article>
           <article class="feature">
             <span class="feature-num">02</span>
             <h3>Data loaders &amp; actions</h3>
-            <p>Route modules export <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">loader</code>/<code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">action</code>. SSR runs data, serializes hydration data, and client navigation uses React Router data APIs.</p>
+            <p>Fetch data where it belongs &mdash; in the route. <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">loader</code>/<code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">action</code> run on the server for SSR and on navigation for instant client transitions.</p>
           </article>
           <article class="feature">
             <span class="feature-num">03</span>
             <h3>Streaming SSR</h3>
-            <p>Web <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">Request -&gt; Response</code> SSR with React 19 streaming, Suspense, abort/timeout handling, and safe error responses.</p>
+            <p>Send HTML fast with React 19 streaming and Suspense. Built on a Web <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">Request -&gt; Response</code> handler with abort/timeout handling and safe errors.</p>
           </article>
           <article class="feature">
             <span class="feature-num">04</span>
             <h3>Static generation (SSG)</h3>
-            <p>Generate static HTML (including 404 and dynamic params) with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">npm run generate</code> and deploy under a base path using <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">BASE_URL</code>.</p>
+            <p>Pre-render routes to HTML for blazing-fast deploys. Handles dynamic params, 404s, and base paths with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">npm run generate</code>.</p>
           </article>
           <article class="feature">
             <span class="feature-num">05</span>
-            <h3>Adapters &amp; packages</h3>
-            <p>Framework pieces are split into <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">core</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">server</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">client</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">adapter-node</code>, and a Vite plugin.</p>
+            <h3>Portable by design</h3>
+            <p>The core speaks Web <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">Request/Response</code>. Run it with the Node adapter today, or plug it into any runtime that speaks the web.</p>
           </article>
           <article class="feature">
             <span class="feature-num">06</span>
-            <h3>Tested &amp; checked</h3>
-            <p>Vitest, RTL, Supertest, Playwright (SSR + client nav + hydration + actions), package typechecks, and CI with SSG subpath smoke.</p>
+            <h3>Ready to ship</h3>
+            <p>TypeScript, Vite HMR, Vitest, Playwright e2e, package typechecks, and CI &mdash; so you start from confidence, not a blank repo.</p>
           </article>
         </div>
       </div>
@@ -751,9 +751,9 @@
         <div class="section-header">
           <div>
             <p class="label">The stack</p>
-            <h2>Modern tools, small surface area.</h2>
+            <h2>Modern tools. No black box.</h2>
           </div>
-          <p>Every dependency earns its place. The result is a codebase you can read in one sitting and extend without fighting.</p>
+          <p>Every dependency earns its place. Read the whole codebase in one sitting, then shape it to your product.</p>
         </div>
 
         <div class="two-col">
@@ -763,28 +763,28 @@
             <li><span class="name">TypeScript</span><span class="detail">Strict, ESM/NodeNext</span></li>
             <li><span class="name">Vite</span><span class="detail">Build, dev HMR, route plugin</span></li>
             <li><span class="name">Web SSR handler</span><span class="detail">Request -&gt; Response core</span></li>
-            <li><span class="name">Node adapter</span><span class="detail">Express/Vite dev + prod server</span></li>
+            <li><span class="name">Node adapter</span><span class="detail">Plain Node HTTP + Vite dev</span></li>
             <li><span class="name">SSG</span><span class="detail">Static HTML + BASE_URL</span></li>
             <li><span class="name">Vitest + Playwright</span><span class="detail">Unit, SSR, e2e, smoke</span></li>
           </ul>
 
-          <div class="code-panel" aria-label="Project structure preview">
+          <div class="code-panel" aria-label="Route example">
             <div class="code-bar">
               <div class="code-dots"><i></i><i></i><i></i></div>
-              <span>project structure</span>
+              <span>src/routes/users/[id].tsx</span>
             </div>
             <div class="code-body">
-<pre><span class="t-dim">src/</span>
-  <span class="t-key">routes/</span>                 <span class="t-dim"># file-based routes</span>
-  <span class="t-key">client/</span><span class="t-dim">entry.tsx</span>        <span class="t-dim"># hydrate</span>
-  <span class="t-key">server/</span><span class="t-dim">app.tsx</span>          <span class="t-dim"># node adapter glue</span>
-  <span class="t-key">server/</span><span class="t-dim">ssg.ts</span>           <span class="t-dim"># static generation</span>
+<pre><span class="t-key">export</span> <span class="t-key">async</span> <span class="t-key">function</span> <span class="t-fn">loader</span>({ params }) {
+  <span class="t-key">return</span> getUser(params.id);
+}
 
-<span class="t-dim">packages/</span>
-  <span class="t-key">core/</span>                   <span class="t-dim"># route scan/types</span>
-  <span class="t-key">server/</span>                 <span class="t-dim"># web SSR handler</span>
-  <span class="t-key">adapter-node/</span>           <span class="t-dim"># node serve/static</span>
-  <span class="t-key">vite-plugin/</span>            <span class="t-dim"># manifest + typegen</span></pre>
+<span class="t-key">export</span> <span class="t-key">default</span> <span class="t-key">function</span> <span class="t-fn">User</span>() {
+  <span class="t-key">const</span> user = <span class="t-fn">useLoaderData</span>();
+  <span class="t-key">return</span> &lt;<span class="t-fn">h1</span>&gt;{user.name}&lt;/<span class="t-fn">h1</span>&gt;;
+}
+
+<span class="t-dim">// Renders on the server. Hydrates on the client.</span>
+<span class="t-dim">// Navigations fetch data &mdash; no full reload.</span></pre>
             </div>
           </div>
         </div>
@@ -796,9 +796,9 @@
         <div class="section-header">
           <div>
             <p class="label">Quick start</p>
-            <h2>Up and running in minutes.</h2>
+            <h2>From clone to production in minutes.</h2>
           </div>
-          <p>Clone the repo, install dependencies, and start the dev server. You’ll have SSR, HMR, and a clean project structure ready to build on.</p>
+          <p>Clone, install, run. You get SSR, HMR, file-based routing, and a structure that scales with your app &mdash; not your framework config.</p>
         </div>
 
         <div class="two-col">
@@ -858,12 +858,12 @@
         <div class="cta-box">
           <div>
             <p class="label">Open source</p>
-            <h2>Start with a solid foundation.</h2>
+            <h2>Build the React app you actually own.</h2>
           </div>
           <div>
-            <p>Fork it, shape it, make it yours. A practical starting point for isomorphic React apps without the framework lock-in.</p>
+            <p>No vendor lock-in. No magic black box. Just a clean, modern SSR/SSG foundation you can read, fork, and ship.</p>
             <div class="cta-actions">
-              <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">View repository</a>
+              <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">Star on GitHub</a>
               <a class="btn btn-ghost" href="https://github.com/szaranger/isomorphic-react/blob/main/README.md">Read the docs</a>
             </div>
           </div>

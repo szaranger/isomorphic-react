@@ -68,6 +68,6 @@ Route modules may export:
 - `packages/core` - route scan/types/runtime contracts
 - `packages/server` - web SSR handler (Request -> Response)
 - `packages/client` - client hydration helpers
-- `packages/adapter-node` - Node adapter + static/dev express glue
+- `packages/adapter-node` - Node adapter + static/dev Node HTTP glue
 - `packages/vite-plugin` - route manifest virtual module + typegen
 - `src/` - example app (basic)

@@ -49,7 +49,7 @@ Build outputs (present/generated): `dist/client` (Vite), `lib` (tsc server build
 2. `loadConfig()` reads `NODE_ENV/PORT/LOG_LEVEL` (defaults: development/3000/debug).
 3. `createLogger()` creates a pino logger.
 4. `createApp()` builds an Express app:
-   - disables `x-powered-by`, adds pino-http, helmet (CSP disabled in dev), compression.
+   - serves Vite dev middleware (dev) or static assets and forwards requests to the Web handler.
    - creates Vite in middleware mode (`server.middlewareMode: true`, `appType: "custom"`) and mounts `vite.middlewares`.
 5. `server.tsx` listens on configured port and installs SIGINT/SIGTERM/unhandledRejection/uncaughtException handlers.
 
@@ -91,7 +91,7 @@ Build outputs (present/generated): `dist/client` (Vite), `lib` (tsc server build
 - Client hydration via `hydrateRoot` on `#app`.
 - Vite dev middleware with HMR client script injection.
 - Production build: server compiled to `lib`, client bundled to `dist/client` with manifest-based asset injection.
-- Basic security/logging middleware (helmet, compression, pino-http) with dev-friendly CSP disabled.
+- Basic request logging (pino) and Node HTTP dev/prod adapters.
 - Graceful shutdown on SIGINT/SIGTERM (10s forced exit fallback).
 - Environment validation (`PORT`, `NODE_ENV`, `LOG_LEVEL`).
 - Existing tests:
@@ -133,10 +133,10 @@ Build outputs (present/generated): `dist/client` (Vite), `lib` (tsc server build
 ## Dependency analysis
 
 ### Runtime dependencies
-- `express` (^4.21.2): HTTP server/routing/static/middleware composition. **Currently mandatory; target requires it to be optional (adapter-node only).**
+- `express`: removed. Node `node:http` is used for the dev/prod server adapter.
 - `compression` (^1.8.1): Express middleware. Useful but adapter-specific.
 - `helmet` (^8.1.0): security headers middleware. Useful; should be applied at adapter/server layer with framework defaults.
-- `pino` / `pino-http` (^9/^10): logging. Useful; currently coupled to Express req logging.
+- `pino` (^9): logging.
 - `react` / `react-dom` (^19.3.1): UI/render/hydration. Keep (core framework dependency).
 - `react-router-dom` (^7.18.8): currently used for `BrowserRouter`/`StaticRouter`/`Routes`/`Route`. Migration target uses **React Router Data APIs** (`react-router` package surface + data routers) while keeping RR as the routing/matching foundation.
 

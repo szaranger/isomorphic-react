@@ -31,11 +31,6 @@ const files = {
       "build:static": "npm run build && npm run generate"
     },
     dependencies: {
-      compression: "^1.8.1",
-      express: "^4.21.2",
-      helmet: "^8.1.0",
-      pino: "^9.9.0",
-      "pino-http": "^10.5.0",
       react: "^19.3.1",
       "react-dom": "^19.3.1",
       "react-router-dom": "^7.18.8",
@@ -46,8 +41,6 @@ const files = {
       "@isomorphic-react/vite": "workspace:*"
     },
     devDependencies: {
-      "@types/compression": "^1.8.1",
-      "@types/express": "^4.17.21",
       "@types/node": "^20.17.30",
       "@types/react": "^19.2.7",
       "@types/react-dom": "^19.2.3",
@@ -65,7 +58,7 @@ const files = {
   "src/shared/manifest-routes.tsx": `export { manifestToRouteObjects, type RouteModuleLike } from "@isomorphic-react/server";\n`,
   "src/shared/routes.tsx": `import { RouterProvider, createMemoryRouter } from "react-router-dom";\nimport { routeManifest, routeModules } from "virtual:isomorphic-react/routes";\nimport { manifestToRouteObjects } from "./manifest-routes.js";\nexport function getRoutes() { return manifestToRouteObjects(routeManifest.routes as never, routeModules as never); }\nexport function AppRoutes({ initialEntries = ["/"] }: { initialEntries?: string[] }) { return <RouterProvider router={createMemoryRouter(getRoutes(), { initialEntries })} />; }\n`,
   "src/client/entry.tsx": `import { StrictMode } from "react";\nimport { hydrateRoot } from "react-dom/client";\nimport { RouterProvider, createBrowserRouter } from "react-router-dom";\nimport { getRoutes } from "../shared/routes.js";\nconst container = document.getElementById("app");\nif (!container) throw new Error("App container #app not found");\nconst router = createBrowserRouter(getRoutes(), { hydrationData: (window as any).__STATIC_ROUTER_DATA__ });\nhydrateRoot(container, <StrictMode><RouterProvider router={router} /></StrictMode>);\n`,
-  "src/server/server.tsx": `import path from "node:path";\nimport { fileURLToPath } from "node:url";\nimport { startNodeServer, tryServeStaticFile, createExpressApp } from "@isomorphic-react/adapter-node";\nimport { createWebHandler } from "@isomorphic-react/server";\nconst rootDir = process.cwd();\nconst routesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../routes");\nconst isDev = process.env.NODE_ENV !== "production";\nconst web = await createWebHandler({ routesDir, rootDir, isDev });\nif (isDev) {\n  const app = await createExpressApp({ rootDir, isDev: true, handleRequest: web });\n  app.listen(3000, () => console.log("dev server http://localhost:3000"));\n} else {\n  const clientDir = path.resolve(rootDir, "dist/client");\n  const server = await startNodeServer(async (req) => tryServeStaticFile(req, { clientDir }) ?? web(req), { port: Number(process.env.PORT||3000) });\n  console.log("server listening", server.port);\n}\n`,
+  "src/server/server.tsx": `import path from "node:path";\nimport { fileURLToPath } from "node:url";\nimport { startNodeServer, tryServeStaticFile, createNodeApp } from "@isomorphic-react/adapter-node";\nimport { createWebHandler } from "@isomorphic-react/server";\nconst rootDir = process.cwd();\nconst routesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../routes");\nconst isDev = process.env.NODE_ENV !== "production";\nconst web = await createWebHandler({ routesDir, rootDir, isDev });\nif (isDev) {\n  const app = await createNodeApp({ rootDir, isDev: true, handleRequest: web });\n  app.listen(3000, () => console.log("dev server http://localhost:3000"));\n} else {\n  const clientDir = path.resolve(rootDir, "dist/client");\n  const server = await startNodeServer(async (req) => tryServeStaticFile(req, { clientDir }) ?? web(req), { port: Number(process.env.PORT||3000) });\n  console.log("server listening", server.port);\n}\n`,
   "src/server/generate.ts": `import { createWebHandler } from "@isomorphic-react/server";\nimport fs from "node:fs";\nimport path from "node:path";\nconst rootDir = process.cwd();\nconst routesDir = path.resolve("src/routes");\nconst outDir = path.resolve("dist/static");\nfs.mkdirSync(outDir,{recursive:true});\nconst handler = await createWebHandler({ routesDir, rootDir, isDev:false, base: process.env.BASE_URL || "/" });\nfor (const p of ["/","/about"]) { const res = await handler(new Request(new URL(p,"http://local"))); const file = p==="/"?"dist/static/index.html":\`dist/static\${p}/index.html\`; fs.mkdirSync(path.dirname(file),{recursive:true}); fs.writeFileSync(file, await res.text()); }\nconsole.log("generated");\n`,
   "README.md": `# ${name}\n\nScaffolded by create-isomorphic-app.\n\n\`\`\`bash\nnpm install\nnpm run dev\n\`\`\`\n`
 };

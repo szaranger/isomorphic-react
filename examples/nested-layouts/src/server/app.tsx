@@ -1,11 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
-import { pinoHttp } from "pino-http";
 import type { AppConfig } from "./config.js";
 import type { Logger } from "./logger.js";
 import { createWebHandler, type WebRequestHandler } from "../../packages/server/src/web-handler.js";
-import { createExpressApp } from "../../packages/adapter-node/src/dev-express.js";
+import { createNodeApp } from "../../packages/adapter-node/src/node-app.js";
 
 export type CreateAppOptions = {
   config: AppConfig;
@@ -30,19 +29,15 @@ export async function createApp(options: CreateAppOptions) {
     },
   });
 
-  return createExpressApp({
+  return createNodeApp({
     rootDir,
     isDev,
     handleRequest,
-    requestLogger: pinoHttp({
-      logger,
-      autoLogging: {
-        ignore: (req) => {
-          const url = (req as { url?: string }).url ?? "";
-          return url.startsWith("/@vite") || url.startsWith("/src/") || url.startsWith("/node_modules/") || url.startsWith("/@fs/");
-        },
-      },
-    }),
+    onRequest(req) {
+      const url = req.url ?? "";
+      if (url.startsWith("/@vite") || url.startsWith("/src/") || url.startsWith("/node_modules/") || url.startsWith("/@fs/")) return;
+      logger.info({ method: req.method, url }, "request");
+    },
   });
 }
 
