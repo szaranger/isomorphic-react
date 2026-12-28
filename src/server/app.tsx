@@ -1,163 +1,59 @@
 import path from "node:path";
-import { PassThrough } from "node:stream";
-import compression from "compression";
-import express, {
-  type NextFunction,
-  type Request as ExpressRequest,
-  type Response as ExpressResponse,
-} from "express";
-import helmet from "helmet";
+import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import { pinoHttp } from "pino-http";
-import { type ReactElement, StrictMode } from "react";
-import { renderToPipeableStream } from "react-dom/server";
-import { StaticRouter } from "react-router-dom";
-import { AppRoutes, routePaths } from "../shared/routes.js";
 import type { AppConfig } from "./config.js";
 import type { Logger } from "./logger.js";
-import { documentEnd, documentStart, getClientScripts } from "./template.js";
+import { createWebHandler, type WebRequestHandler } from "../../packages/server/src/web-handler.js";
+import { createExpressApp } from "../../packages/adapter-node/src/dev-express.js";
 
 export type CreateAppOptions = {
   config: AppConfig;
   logger: Logger;
   rootDir?: string;
+  routesDir?: string;
+  base?: string;
 };
 
-export async function createApp({ config, logger, rootDir = process.cwd() }: CreateAppOptions) {
-  const app = express();
+export async function createApp(options: CreateAppOptions) {
+  const { config, logger, rootDir = process.cwd(), routesDir: routesDirOption, base = "/" } = options;
   const isDev = config.nodeEnv === "development";
+  const routesDir = routesDirOption ?? resolveRoutesDir(rootDir);
 
-  app.disable("x-powered-by");
-  app.use(
-    pinoHttp({
+  const handleRequest = await createWebHandler({
+    routesDir,
+    rootDir,
+    isDev,
+    base,
+    onError(error, phase) {
+      logger.error({ err: toError(error), phase }, "ssr error");
+    },
+  });
+
+  return createExpressApp({
+    rootDir,
+    isDev,
+    handleRequest,
+    requestLogger: pinoHttp({
       logger,
       autoLogging: {
         ignore: (req) => {
           const url = (req as { url?: string }).url ?? "";
-          return (
-            url.startsWith("/@vite") ||
-            url.startsWith("/src/") ||
-            url.startsWith("/node_modules/") ||
-            url.startsWith("/@fs/")
-          );
+          return url.startsWith("/@vite") || url.startsWith("/src/") || url.startsWith("/node_modules/") || url.startsWith("/@fs/");
         },
       },
     }),
-  );
-  app.use(
-    helmet({
-      contentSecurityPolicy: isDev ? false : undefined,
-    }),
-  );
-  app.use(compression());
-
-  if (isDev) {
-    const { createServer: createViteServer } = await import("vite");
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "custom",
-      root: rootDir,
-    });
-    app.use(vite.middlewares);
-  } else {
-    const clientDir = path.resolve(rootDir, "dist/client");
-    app.use(
-      "/assets",
-      express.static(path.resolve(clientDir, "assets"), {
-        immutable: true,
-        maxAge: "1y",
-      }),
-    );
-    app.use(express.static(clientDir, { index: false, maxAge: "1h" }));
-  }
-
-  app.get("/*", async (req: ExpressRequest, res: ExpressResponse, next: NextFunction) => {
-    try {
-      const isNotFound = !routePaths.includes(req.path as (typeof routePaths)[number]);
-      const scripts = getClientScripts({ isDev, rootDir });
-      await streamHtml({
-        res,
-        statusCode: isNotFound ? 404 : 200,
-        scripts,
-        element: (
-          <StrictMode>
-            <StaticRouter location={req.url}>
-              <AppRoutes />
-            </StaticRouter>
-          </StrictMode>
-        ),
-      });
-    } catch (error) {
-      next(error);
-    }
   });
-
-  app.use((error: unknown, req: ExpressRequest, res: ExpressResponse, _next: NextFunction) => {
-    const err = error instanceof Error ? error : new Error("Unknown error");
-    req.log.error({ err }, "request failed");
-
-    if (res.headersSent) {
-      res.end();
-      return;
-    }
-
-    res.status(500).type("text/plain; charset=utf-8").send("Internal Server Error");
-  });
-
-  return app;
 }
 
-function streamHtml({
-  res,
-  statusCode,
-  scripts,
-  element,
-}: {
-  res: ExpressResponse;
-  statusCode: number;
-  scripts: string;
-  element: ReactElement;
-}): Promise<void> {
-  return new Promise((resolve, reject) => {
-    let shellStarted = false;
+export { createWebHandler, type WebRequestHandler };
 
-    const { pipe, abort } = renderToPipeableStream(element, {
-      onShellReady() {
-        shellStarted = true;
-        res.status(statusCode);
-        res.setHeader("content-type", "text/html; charset=utf-8");
-        res.write(documentStart());
+function resolveRoutesDir(rootDir: string): string {
+  const fromModule = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../routes");
+  if (existsSync(fromModule)) return fromModule;
+  return path.resolve(rootDir, "src/routes");
+}
 
-        const body = new PassThrough();
-        body.on("data", (chunk: Buffer) => {
-          res.write(chunk);
-        });
-        body.on("end", () => {
-          res.write(documentEnd(scripts));
-          res.end();
-          resolve();
-        });
-        body.on("error", (error) => {
-          if (!res.writableEnded) {
-            res.destroy(error as Error);
-          }
-          reject(error);
-        });
-
-        pipe(body);
-      },
-      onShellError(error) {
-        reject(error);
-      },
-      onError(error) {
-        if (!shellStarted) return;
-        void error;
-      },
-    });
-
-    res.on("close", () => {
-      if (!res.writableEnded) {
-        abort();
-      }
-    });
-  });
+function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
 }

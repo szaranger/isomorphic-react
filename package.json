@@ -10,17 +10,23 @@
   "scripts": {
     "clean": "rm -rf lib dist coverage playwright-report test-results",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:packages": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/server/tsconfig.json && tsc --noEmit -p packages/client/tsconfig.json && tsc --noEmit -p packages/adapter-node/tsconfig.json && tsc --noEmit -p packages/vite-plugin/tsconfig.json",
     "build:server": "tsc -p tsconfig.server.json",
     "build:client": "vite build",
     "build": "npm run clean && npm run build:server && npm run build:client",
     "dev": "tsx watch --clear-screen=false src/server/server.tsx",
-    "start": "NODE_ENV=production node lib/server/server.js",
+    "start": "NODE_ENV=production node lib/src/server/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run typecheck:packages && npm run test && npm run build",
+    "generate": "tsx src/server/generate.ts",
+    "build:static": "npm run build && npm run generate",
+    "cli": "tsx src/server/cli.ts",
+    "preview": "NODE_ENV=production npm run start",
+    "build:packages": "npm run --prefix packages/core build && npm run --prefix packages/server build && npm run --prefix packages/client build && npm run --prefix packages/adapter-node build && npm run --prefix packages/vite-plugin build"
   },
   "dependencies": {
     "compression": "^1.8.1",
@@ -49,5 +55,8 @@
     "typescript": "^5.6.3",
     "vite": "^5.4.21",
     "vitest": "^3.2.4"
+  },
+  "bin": {
+    "isomorphic": "./src/server/cli.ts"
   }
 }

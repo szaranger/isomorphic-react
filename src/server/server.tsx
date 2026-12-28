@@ -1,3 +1,7 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { startNodeServer, tryServeStaticFile } from "../../packages/adapter-node/src/index.js";
+import { createWebHandler } from "../../packages/server/src/web-handler.js";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createLogger } from "./logger.js";
@@ -5,40 +9,80 @@ import { createLogger } from "./logger.js";
 async function main(): Promise<void> {
   const config = loadConfig();
   const logger = createLogger(config);
-  const app = await createApp({ config, logger, rootDir: process.cwd() });
+  const rootDir = process.cwd();
+  const moduleRoutesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../routes");
+  const routesDir = moduleRoutesDir;
 
-  const server = app.listen(config.port, () => {
-    logger.info({ port: config.port, env: config.nodeEnv }, "server listening");
+  if (config.nodeEnv === "development") {
+    // Dev uses Express adapter for Vite middleware/HMR.
+    const app = await createApp({ config, logger, rootDir });
+    const server = app.listen(config.port, () => {
+      logger.info({ port: config.port, env: config.nodeEnv }, "server listening");
+    });
+    installShutdown((signal) => {
+      logger.info({ signal }, "shutdown started");
+      server.close((err) => {
+        if (err) {
+          logger.error({ err }, "shutdown failed");
+          process.exit(1);
+        }
+        logger.info("shutdown complete");
+        process.exit(0);
+      });
+    }, logger);
+    return;
+  }
+
+  const webHandler = await createWebHandler({
+    routesDir,
+    rootDir,
+    isDev: false,
+    onError(error, phase) {
+      logger.error({ err: toError(error), phase }, "ssr error");
+    },
   });
 
-  const shutdown = (signal: string) => {
+  const clientDir = path.resolve(rootDir, "dist/client");
+  const server = await startNodeServer(
+    async (request) => tryServeStaticFile(request, { clientDir }) ?? webHandler(request),
+    { port: config.port },
+  );
+  logger.info({ port: server.port, env: config.nodeEnv }, "server listening");
+
+  installShutdown((signal) => {
     logger.info({ signal }, "shutdown started");
-    server.close((err) => {
-      if (err) {
-        logger.error({ err }, "shutdown failed");
-        process.exit(1);
-      }
+    void server.close().then(() => {
       logger.info("shutdown complete");
       process.exit(0);
+    }).catch((err) => {
+      logger.error({ err }, "shutdown failed");
+      process.exit(1);
     });
+  }, logger);
 
+  process.on("unhandledRejection", (reason) => {
+    logger.error({ err: reason }, "unhandled rejection");
+  });
+  process.on("uncaughtException", (err) => {
+    logger.fatal({ err }, "uncaught exception");
+    process.exit(1);
+  });
+}
+
+function installShutdown(onShutdown: (signal: string) => void, logger: ReturnType<typeof createLogger>) {
+  const handler = (signal: string) => {
+    onShutdown(signal);
     setTimeout(() => {
       logger.error({ signal }, "forced shutdown");
       process.exit(1);
     }, 10_000).unref();
   };
+  process.on("SIGINT", () => handler("SIGINT"));
+  process.on("SIGTERM", () => handler("SIGTERM"));
+}
 
-  process.on("SIGINT", () => shutdown("SIGINT"));
-  process.on("SIGTERM", () => shutdown("SIGTERM"));
-
-  process.on("unhandledRejection", (reason) => {
-    logger.error({ err: reason }, "unhandled rejection");
-  });
-
-  process.on("uncaughtException", (err) => {
-    logger.fatal({ err }, "uncaught exception");
-    process.exit(1);
-  });
+function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
 }
 
 main().catch((err) => {

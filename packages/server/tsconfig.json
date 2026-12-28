@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "noEmit": true,
+    "baseUrl": "../..",
+    "paths": {
+      "@isomorphic-react/core": ["packages/core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

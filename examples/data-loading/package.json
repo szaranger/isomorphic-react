@@ -1,0 +1,14 @@
+{
+  "name": "example-data-loading",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/server/server.tsx",
+    "build": "npm run clean && npm run build:server && npm run build:client",
+    "clean": "rm -rf lib dist",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:client": "vite build",
+    "start": "NODE_ENV=production node lib/src/server/server.js",
+    "generate": "tsx src/server/generate.ts"
+  }
+}

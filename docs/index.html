@@ -6,7 +6,7 @@
     <title>Isomorphic React — TypeScript SSR Boilerplate</title>
     <meta
       name="description"
-      content="A modern isomorphic React boilerplate with TypeScript, Vite, streaming SSR, React Router, and Express."
+      content="A modern isomorphic React framework starter with TypeScript, Vite, file-based routing, data loaders/actions, streaming SSR, SSG, and Web-standard handlers."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -707,41 +707,40 @@
             <h2>The essentials, done properly.</h2>
           </div>
           <p>
-            Not a framework. Not a pile of configs. Just a clear, modern foundation for
-            building React apps that render on both sides of the wire.
+            A small, clear foundation that is growing into a framework: file-based routing, data loaders/actions, SSR, SSG, and Web-standard handlers.
           </p>
         </div>
 
         <div class="features">
           <article class="feature">
             <span class="feature-num">01</span>
-            <h3>Streaming SSR</h3>
-            <p>Server-side rendering with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">renderToPipeableStream</code> sends HTML fast, then hydrates seamlessly on the client.</p>
+            <h3>File-based routing</h3>
+            <p>Routes live in <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">src/routes</code> (<code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">index</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">[id]</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">_layout</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">_404</code>) with manifest generation and conflict detection.</p>
           </article>
           <article class="feature">
             <span class="feature-num">02</span>
-            <h3>One dev server</h3>
-            <p>Express and Vite middleware run together. Edit a component, get HMR, and keep server rendering in the loop — no split-brain dev setup.</p>
+            <h3>Data loaders &amp; actions</h3>
+            <p>Route modules export <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">loader</code>/<code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">action</code>. SSR runs data, serializes hydration data, and client navigation uses React Router data APIs.</p>
           </article>
           <article class="feature">
             <span class="feature-num">03</span>
-            <h3>Type-safe end to end</h3>
-            <p>TypeScript across client, shared routes, and server. Strict config, NodeNext modules, and real types for React and Express.</p>
+            <h3>Streaming SSR</h3>
+            <p>Web <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">Request -&gt; Response</code> SSR with React 19 streaming, Suspense, abort/timeout handling, and safe error responses.</p>
           </article>
           <article class="feature">
             <span class="feature-num">04</span>
-            <h3>Real routing</h3>
-            <p>React Router handles navigation on the client and static matching on the server, including proper 404 responses for unknown paths.</p>
+            <h3>Static generation (SSG)</h3>
+            <p>Generate static HTML (including 404 and dynamic params) with <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">npm run generate</code> and deploy under a base path using <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">BASE_URL</code>.</p>
           </article>
           <article class="feature">
             <span class="feature-num">05</span>
-            <h3>Production-minded</h3>
-            <p>Security headers, compression, cached assets, structured logs, env validation, and graceful shutdown — the boring stuff you’ll be glad is there.</p>
+            <h3>Adapters &amp; packages</h3>
+            <p>Framework pieces are split into <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">core</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">server</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">client</code>, <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;background:rgba(97,218,251,0.1);color:#9be8ff;padding:2px 6px;border-radius:4px;">adapter-node</code>, and a Vite plugin.</p>
           </article>
           <article class="feature">
             <span class="feature-num">06</span>
             <h3>Tested &amp; checked</h3>
-            <p>Vitest, React Testing Library, Supertest, and Playwright smoke tests, plus Biome and GitHub Actions CI out of the box.</p>
+            <p>Vitest, RTL, Supertest, Playwright (SSR + client nav + hydration + actions), package typechecks, and CI with SSG subpath smoke.</p>
           </article>
         </div>
       </div>
@@ -759,14 +758,14 @@
 
         <div class="two-col">
           <ul class="stack-list">
-            <li><span class="name">React 19</span><span class="detail">UI + hydration</span></li>
-            <li><span class="name">React Router 7</span><span class="detail">Client &amp; server routing</span></li>
+            <li><span class="name">React 19</span><span class="detail">UI + hydration + streaming</span></li>
+            <li><span class="name">React Router 7</span><span class="detail">Data routers, loaders/actions</span></li>
             <li><span class="name">TypeScript</span><span class="detail">Strict, ESM/NodeNext</span></li>
-            <li><span class="name">Vite</span><span class="detail">Client build + dev HMR</span></li>
-            <li><span class="name">Express</span><span class="detail">HTTP server + SSR</span></li>
-            <li><span class="name">Pino</span><span class="detail">Structured logging</span></li>
-            <li><span class="name">Vitest + Playwright</span><span class="detail">Unit, integration, e2e</span></li>
-            <li><span class="name">Biome</span><span class="detail">Lint + format</span></li>
+            <li><span class="name">Vite</span><span class="detail">Build, dev HMR, route plugin</span></li>
+            <li><span class="name">Web SSR handler</span><span class="detail">Request -&gt; Response core</span></li>
+            <li><span class="name">Node adapter</span><span class="detail">Express/Vite dev + prod server</span></li>
+            <li><span class="name">SSG</span><span class="detail">Static HTML + BASE_URL</span></li>
+            <li><span class="name">Vitest + Playwright</span><span class="detail">Unit, SSR, e2e, smoke</span></li>
           </ul>
 
           <div class="code-panel" aria-label="Project structure preview">
@@ -776,16 +775,16 @@
             </div>
             <div class="code-body">
 <pre><span class="t-dim">src/</span>
+  <span class="t-key">routes/</span>                 <span class="t-dim"># file-based routes</span>
   <span class="t-key">client/</span><span class="t-dim">entry.tsx</span>        <span class="t-dim"># hydrate</span>
-  <span class="t-key">shared/</span><span class="t-dim">routes.tsx</span>       <span class="t-dim"># app routes</span>
-  <span class="t-key">shared/</span><span class="t-dim">components/</span>     <span class="t-dim"># UI</span>
-  <span class="t-key">server/</span><span class="t-dim">app.tsx</span>          <span class="t-dim"># express + SSR</span>
-  <span class="t-key">server/</span><span class="t-dim">server.tsx</span>       <span class="t-dim"># listen + shutdown</span>
-  <span class="t-key">server/</span><span class="t-dim">template.ts</span>      <span class="t-dim"># HTML shell</span>
+  <span class="t-key">server/</span><span class="t-dim">app.tsx</span>          <span class="t-dim"># node adapter glue</span>
+  <span class="t-key">server/</span><span class="t-dim">ssg.ts</span>           <span class="t-dim"># static generation</span>
 
-<span class="t-dim">tests/</span>
-  <span class="t-key">unit/</span>                   <span class="t-dim"># vitest + RTL</span>
-  <span class="t-key">e2e/</span>                    <span class="t-dim"># playwright</span></pre>
+<span class="t-dim">packages/</span>
+  <span class="t-key">core/</span>                   <span class="t-dim"># route scan/types</span>
+  <span class="t-key">server/</span>                 <span class="t-dim"># web SSR handler</span>
+  <span class="t-key">adapter-node/</span>           <span class="t-dim"># node serve/static</span>
+  <span class="t-key">vite-plugin/</span>            <span class="t-dim"># manifest + typegen</span></pre>
             </div>
           </div>
         </div>
@@ -814,14 +813,14 @@
               <p><span class="prompt">$ </span><span class="cmd">cd isomorphic-react</span></p>
               <p><span class="prompt">$ </span><span class="cmd">npm install</span></p>
               <div class="spacer"></div>
-              <p><span class="comment"># start dev (Express + Vite HMR)</span></p>
+              <p><span class="comment"># start dev (Vite HMR + SSR)</span></p>
               <p><span class="prompt">$ </span><span class="cmd">npm run dev</span></p>
               <div class="spacer"></div>
               <p><span class="comment"># quality checks</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">npm run lint</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">npm run typecheck</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">npm test</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">npm run build</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run check</span></p>
+              <div class="spacer"></div>
+              <p><span class="comment"># static generation (subpath-safe)</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">BASE_URL=/isomorphic-react/ npm run build:static</span></p>
             </div>
           </div>
 
@@ -831,22 +830,22 @@
               <div class="arch-card">
                 <span class="label">Server</span>
                 <h3>Render</h3>
-                <p>Express matches the route, streams HTML with React, and injects the right client assets.</p>
+                <p>A Web Request handler runs route loaders, renders HTML with React streaming, and injects assets + hydration data.</p>
               </div>
               <div class="arch-card">
                 <span class="label">Client</span>
                 <h3>Hydrate</h3>
-                <p>Vite’s bundled entry hydrates the same React tree in the browser for a live app.</p>
+                <p>The Vite entry hydrates the same data-router tree; client navigation runs loaders/actions without full reloads.</p>
               </div>
               <div class="arch-card">
                 <span class="label">Shared</span>
                 <h3>One source</h3>
-                <p>Routes and components live in <code>src/shared</code> and run on both sides.</p>
+                <p>File routes, components, and route modules live in <code>src/routes</code> and are shared by SSR, hydration, and SSG.</p>
               </div>
               <div class="arch-card">
                 <span class="label">Ship</span>
-                <h3>Build</h3>
-                <p><code>vite build</code> outputs hashed assets; the server serves them with caching.</p>
+                <h3>SSR or SSG</h3>
+                <p>Run Node SSR via adapter-node, or generate static <code>dist/static</code> output with base-path support.</p>
               </div>
             </div>
           </div>

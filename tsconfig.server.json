@@ -3,10 +3,11 @@
   "compilerOptions": {
     "noEmit": false,
     "outDir": "lib",
-    "rootDir": "src",
+    "rootDir": ".",
     "sourceMap": true,
     "declaration": false
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "packages/core/src/route-scan.ts", "packages/core/src/router.ts", "packages/server/src/**/*", "packages/adapter-node/src/**/*"],
   "exclude": ["node_modules", "lib", "dist", "tests"]
 }
+

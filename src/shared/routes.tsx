@@ -1,14 +1,18 @@
-import { Route, Routes } from "react-router-dom";
-import AppHandler from "./components/AppHandler.js";
-import NotFound from "./components/NotFound.js";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
+import { routeManifest, routeModules } from "virtual:isomorphic-react/routes";
+import { manifestToRouteObjects } from "./manifest-routes.js";
 
-export const routePaths = ["/"] as const;
-
-export function AppRoutes() {
-  return (
-    <Routes>
-      <Route path="/" element={<AppHandler />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+export function getRoutes() {
+  return manifestToRouteObjects(
+    routeManifest.routes as Parameters<typeof manifestToRouteObjects>[0],
+    routeModules as unknown as Parameters<typeof manifestToRouteObjects>[1],
   );
 }
+
+// Compatibility export used by existing tests.
+export function AppRoutes({ initialEntries = ["/"] }: { initialEntries?: string[] }) {
+  const router = createMemoryRouter(getRoutes(), { initialEntries });
+  return <RouterProvider router={router} />;
+}
+
+

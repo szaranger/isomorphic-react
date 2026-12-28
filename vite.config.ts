@@ -1,6 +1,21 @@
+import path from "node:path";
 import { defineConfig } from "vite";
+import { isomorphicReact } from "./packages/vite-plugin/src/index.js";
+
+const r = (p: string) => path.resolve(import.meta.dirname, p);
 
 export default defineConfig({
+  base: process.env.BASE_URL || "/",
+  plugins: [isomorphicReact()],
+  resolve: {
+    alias: {
+      "@isomorphic-react/core": r("packages/core/src/index.ts"),
+      "@isomorphic-react/server": r("packages/server/src/index.ts"),
+      "@isomorphic-react/client": r("packages/client/src/index.ts"),
+      "@isomorphic-react/adapter-node": r("packages/adapter-node/src/index.ts"),
+      "@isomorphic-react/vite": r("packages/vite-plugin/src/index.ts"),
+    },
+  },
   esbuild: {
     jsx: "automatic",
   },
@@ -13,3 +28,5 @@ export default defineConfig({
     },
   },
 });
+
+
