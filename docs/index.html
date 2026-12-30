@@ -8,6 +8,7 @@
       name="description"
       content="Build fast React apps with file-based routing, data loaders/actions, streaming SSR, and static generation. Web-standard handlers, Vite-powered DX, and no heavy framework lock-in."
     />
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -81,9 +82,16 @@
       }
       .brand {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: 12px;
         text-decoration: none;
+      }
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 10px;
       }
       .brand-mark {
         font-family: "IBM Plex Mono", monospace;
@@ -616,6 +624,7 @@
     <nav class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href="#">
+          <img class="brand-logo" src="./assets/logo.png" alt="" />
           <span class="brand-mark">Isomorphic React</span>
         </a>
         <ul class="nav-links">
@@ -635,24 +644,7 @@
     <header class="hero">
       <div class="wrap">
         <div class="hero-icons" aria-label="React and server-side rendering">
-          <div class="hero-icon" title="React">
-            <svg viewBox="-10.5 -9.45 21 18.9" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="React logo">
-              <circle cx="0" cy="0" r="2" fill="currentColor"/>
-              <g stroke="currentColor" stroke-width="1" fill="none">
-                <ellipse rx="10" ry="4.5"/>
-                <ellipse rx="10" ry="4.5" transform="rotate(60)"/>
-                <ellipse rx="10" ry="4.5" transform="rotate(120)"/>
-              </g>
-            </svg>
-          </div>
-          <span class="plus" aria-hidden="true">+</span>
-          <div class="hero-icon server" title="Server-side rendering">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Server icon">
-              <rect x="3" y="4" width="18" height="6" rx="2"/>
-              <rect x="3" y="14" width="18" height="6" rx="2"/>
-              <path d="M7 7h.01M7 17h.01M11 7h4M11 17h4"/>
-            </svg>
-          </div>
+        <img src="./assets/logo.png" alt="Isomorphic React logo" style="width:56px;height:56px;object-fit:cover;object-position:center;border-radius:16px;" />
           <span class="hero-icon-label">React + SSR</span>
         </div>
         <p class="eyebrow">The lightweight React SSR/SSG framework</p>
