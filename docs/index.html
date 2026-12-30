@@ -766,12 +766,14 @@
               <span>src/routes/users/[id].tsx</span>
             </div>
             <div class="code-body">
-<pre><span class="t-key">export</span> <span class="t-key">async</span> <span class="t-key">function</span> <span class="t-fn">loader</span>({ params }) {
+<pre><span class="t-key">import</span> { useLoaderData, type LoaderFunctionArgs } <span class="t-key">from</span> "@szaranger/isomorphic-react-client";
+
+<span class="t-key">export</span> <span class="t-key">async</span> <span class="t-key">function</span> <span class="t-fn">loader</span>({ params }: LoaderFunctionArgs) {
   <span class="t-key">return</span> getUser(params.id);
 }
 
 <span class="t-key">export</span> <span class="t-key">default</span> <span class="t-key">function</span> <span class="t-fn">User</span>() {
-  <span class="t-key">const</span> user = <span class="t-fn">useLoaderData</span>();
+  <span class="t-key">const</span> user = <span class="t-fn">useLoaderData</span>&lt;typeof loader&gt;();
   <span class="t-key">return</span> &lt;<span class="t-fn">h1</span>&gt;{user.name}&lt;/<span class="t-fn">h1</span>&gt;;
 }
 
@@ -788,9 +790,9 @@
         <div class="section-header">
           <div>
             <p class="label">Quick start</p>
-            <h2>From clone to production in minutes.</h2>
+            <h2>Start a new app in minutes.</h2>
           </div>
-          <p>Clone, install, run. You get SSR, HMR, file-based routing, and a structure that scales with your app &mdash; not your framework config.</p>
+          <p>Create an app, install dependencies, and run it. You get SSR, HMR, file-based routing, and a structure that scales with your app &mdash; not your framework config.</p>
         </div>
 
         <div class="two-col">
@@ -800,9 +802,9 @@
               <span>local</span>
             </div>
             <div class="terminal-body">
-              <p><span class="comment"># clone and install</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">git clone https://github.com/szaranger/isomorphic-react.git</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">cd isomorphic-react</span></p>
+              <p><span class="comment"># create a new app</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm create isomorphic-react-app@latest my-app</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">cd my-app</span></p>
               <p><span class="prompt">$ </span><span class="cmd">npm install</span></p>
               <div class="spacer"></div>
               <p><span class="comment"># start dev (Vite HMR + SSR)</span></p>

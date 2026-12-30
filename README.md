@@ -14,13 +14,17 @@ npm install
 
 ## Create a new app
 
-The `create-isomorphic-react-app` CLI must be published before this command is available:
-
 ```bash
 npx create-isomorphic-react-app my-app
 cd my-app
 npm install
 npm run dev
+```
+
+For an existing generated app that repeatedly restarts, update its `package.json`:
+
+```json
+"dev": "tsx watch --clear-screen=false --exclude \"**/vite.config.ts.timestamp-*.mjs\" src/server/server.tsx"
 ```
 
 ## Development
@@ -32,6 +36,31 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Route API
+
+Route modules import `Link`, `Outlet`, `Form`, `useLoaderData`, `useActionData`,
+and the `LoaderFunctionArgs` and `ActionFunctionArgs` types from
+`@szaranger/isomorphic-react-client`:
+
+```tsx
+import { Link, useLoaderData, type LoaderFunctionArgs } from "@szaranger/isomorphic-react-client";
+
+export function loader({ params }: LoaderFunctionArgs) {
+  return { id: params.id };
+}
+
+export default function User() {
+  const { id } = useLoaderData<typeof loader>();
+  return <Link to="/">User {id}</Link>;
+}
+```
+
+React Router remains the routing engine. The client and server packages both
+declare `react-router-dom` 7 as a peer; applications must install a compatible
+version and ensure their router providers and route modules resolve the same
+React Router instance. Framework integration code may still use React Router
+directly.
 
 ## Quality checks
 

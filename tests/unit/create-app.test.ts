@@ -1,28 +1,81 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { build } from "vite";
 import { describe, expect, it } from "vitest";
+import { getClientScripts } from "../../packages/server/src/template.js";
+import { isomorphicReact } from "../../packages/vite-plugin/src/index.js";
 
 describe("create-isomorphic-react-app", () => {
-  it("scaffolds a working template", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "iso-create-"));
+  it("scaffolds a working template with production styles", async () => {
+    const dir = path.join(process.cwd(), `.iso-create-${randomUUID()}`);
+    fs.mkdirSync(dir);
     const target = path.join(dir, "my-app");
-    const r = spawnSync(process.execPath, ["packages/create-app/src/index.js", target], {
-      cwd: process.cwd(),
-      encoding: "utf8",
-    });
-    expect(r.status).toBe(0);
-    expect(fs.existsSync(path.join(target, "package.json"))).toBe(true);
-    expect(fs.existsSync(path.join(target, "src/routes/index.tsx"))).toBe(true);
-    expect(fs.existsSync(path.join(target, "src/server/server.tsx"))).toBe(true);
-    expect(fs.existsSync(path.join(target, "src/client/entry.tsx"))).toBe(true);
-    expect(fs.readFileSync(path.join(target, "vite.config.ts"), "utf8")).toContain("isomorphicReact");
-    const manifestRoutes = fs.readFileSync(path.join(target, "src/shared/manifest-routes.tsx"), "utf8");
-    expect(manifestRoutes).toContain("@szaranger/isomorphic-react-server/manifest-routes");
-    const packageJson = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
-    expect(packageJson.dependencies["@szaranger/isomorphic-react-core"]).toBe("^0.1.0");
-    fs.rmSync(dir, { recursive: true, force: true });
+    try {
+      const r = spawnSync(process.execPath, ["packages/create-app/src/index.js", target], {
+        cwd: process.cwd(),
+        encoding: "utf8",
+      });
+      expect(r.status).toBe(0);
+      expect(fs.existsSync(path.join(target, "package.json"))).toBe(true);
+      expect(fs.existsSync(path.join(target, "src/routes/index.tsx"))).toBe(true);
+      expect(fs.existsSync(path.join(target, "src/server/server.tsx"))).toBe(true);
+      expect(fs.existsSync(path.join(target, "src/client/entry.tsx"))).toBe(true);
+      expect(fs.readFileSync(path.join(target, "vite.config.ts"), "utf8")).toContain(
+        "isomorphicReact",
+      );
+      const manifestRoutes = fs.readFileSync(
+        path.join(target, "src/shared/manifest-routes.tsx"),
+        "utf8",
+      );
+      expect(manifestRoutes).toContain("@szaranger/isomorphic-react-server/manifest-routes");
+      const packageJson = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
+      expect(packageJson.dependencies["@szaranger/isomorphic-react-core"]).toBe("^0.1.0");
+      expect(packageJson.dependencies["@szaranger/isomorphic-react-client"]).toBe("^0.1.0");
+      expect(packageJson.dependencies["react-router-dom"]).toBeTruthy();
+      expect(fs.readFileSync(path.join(target, "src/routes/index.tsx"), "utf8")).toContain(
+        'from "@szaranger/isomorphic-react-client"',
+      );
+      expect(fs.readFileSync(path.join(target, "src/client/entry.tsx"), "utf8")).toContain(
+        'import "./styles.css";',
+      );
+
+      await build({
+        root: target,
+        configFile: false,
+        logLevel: "silent",
+        plugins: [isomorphicReact()],
+        resolve: {
+          alias: {
+            "@szaranger/isomorphic-react-client": path.resolve("packages/client/src/index.ts"),
+            "@szaranger/isomorphic-react-server/manifest-routes": path.resolve(
+              "packages/server/src/manifest-routes.tsx",
+            ),
+            "@szaranger/isomorphic-react-core": path.resolve("packages/core/src/index.ts"),
+          },
+        },
+        esbuild: { jsx: "automatic" },
+        build: {
+          outDir: "dist/client",
+          manifest: true,
+          rollupOptions: { input: path.join(target, "src/client/entry.tsx") },
+        },
+      });
+      const manifest = JSON.parse(
+        fs.readFileSync(path.join(target, "dist/client/.vite/manifest.json"), "utf8"),
+      );
+      const cssAssets: string[] = manifest["src/client/entry.tsx"].css;
+      expect(cssAssets).toHaveLength(1);
+      const css = fs.readFileSync(path.join(target, "dist/client", cssAssets[0]), "utf8");
+      expect(css).toContain(":focus-visible");
+      expect(css).toContain("clamp(");
+      expect(getClientScripts({ rootDir: target, isDev: false })).toContain(
+        `<link rel="stylesheet" href="/${cssAssets[0]}"`,
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("prints help without creating files", () => {

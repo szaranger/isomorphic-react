@@ -1,4 +1,4 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from "react-router-dom";
+import { Link, type LoaderFunctionArgs, useLoaderData } from "@szaranger/isomorphic-react-client";
 
 type UserLoaderData = { id: string };
 

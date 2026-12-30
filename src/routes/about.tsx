@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@szaranger/isomorphic-react-client";
 import Layout from "../shared/components/Layout.js";
 
 export default function AboutRoute() {

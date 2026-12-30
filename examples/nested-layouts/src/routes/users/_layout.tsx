@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet } from "@szaranger/isomorphic-react-client";
 import Layout from "../../shared/components/Layout.js";
 
 export default function UsersLayoutRoute() {
