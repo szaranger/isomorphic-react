@@ -29,6 +29,8 @@
     "build:static": "npm run build && npm run generate",
     "cli": "tsx src/server/cli.ts",
     "preview": "NODE_ENV=production npm run start",
+    "website": "npx --yes serve docs",
+    "website:publish": "npx --yes gh-pages -d docs",
     "build:packages": "npm run --prefix packages/core build && npm run --prefix packages/server build && npm run --prefix packages/client build && npm run --prefix packages/adapter-node build && npm run --prefix packages/vite-plugin build",
     "my-app:create": "node packages/create-app/src/index.js my-app",
     "my-app:install": "pnpm --dir my-app install --ignore-workspace",
