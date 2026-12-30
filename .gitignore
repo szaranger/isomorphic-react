@@ -5,6 +5,7 @@ dist
 coverage
 playwright-report
 test-results
+my-app
 *.tsbuildinfo
 .DS_Store
 .env

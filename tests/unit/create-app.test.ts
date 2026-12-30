@@ -35,11 +35,22 @@ describe("create-isomorphic-react-app", () => {
       expect(packageJson.dependencies["@szaranger/isomorphic-react-client"]).toBe("^0.1.0");
       expect(packageJson.dependencies["react-router-dom"]).toBeTruthy();
       expect(fs.readFileSync(path.join(target, "src/routes/index.tsx"), "utf8")).toContain(
-        'from "@szaranger/isomorphic-react-client"',
+        'from "react-router-dom"',
       );
       expect(fs.readFileSync(path.join(target, "src/client/entry.tsx"), "utf8")).toContain(
         'import "./styles.css";',
       );
+      expect(packageJson.scripts.typecheck).toBe("tsc --noEmit");
+      expect(fs.existsSync(path.join(target, ".env.example"))).toBe(true);
+      expect(fs.existsSync(path.join(target, "src/shared/components/Layout.tsx"))).toBe(true);
+      expect(fs.existsSync(path.join(target, "src/routes/users/[id].tsx"))).toBe(true);
+      expect(fs.readFileSync(path.join(target, "src/routes/users/[id].tsx"), "utf8")).toContain(
+        "export function loader",
+      );
+      expect(fs.readFileSync(path.join(target, "src/server/generate.ts"), "utf8")).toContain(
+        "/users/42",
+      );
+      expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).toContain("npm run typecheck");
 
       await build({
         root: target,

@@ -1,4 +1,4 @@
-import { type ActionFunctionArgs, Form, useActionData } from "@szaranger/isomorphic-react-client";
+import { type ActionFunctionArgs, Form, useActionData } from "react-router-dom";
 import Layout from "../shared/components/Layout.js";
 
 type ContactActionData = { ok: true; name: string } | { ok: false; error: string };

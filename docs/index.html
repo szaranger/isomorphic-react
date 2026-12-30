@@ -766,7 +766,7 @@
               <span>src/routes/users/[id].tsx</span>
             </div>
             <div class="code-body">
-<pre><span class="t-key">import</span> { useLoaderData, type LoaderFunctionArgs } <span class="t-key">from</span> "@szaranger/isomorphic-react-client";
+<pre><span class="t-key">import</span> { useLoaderData, type LoaderFunctionArgs } <span class="t-key">from</span> "react-router-dom";
 
 <span class="t-key">export</span> <span class="t-key">async</span> <span class="t-key">function</span> <span class="t-fn">loader</span>({ params }: LoaderFunctionArgs) {
   <span class="t-key">return</span> getUser(params.id);

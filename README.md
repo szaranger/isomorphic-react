@@ -41,10 +41,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Route modules import `Link`, `Outlet`, `Form`, `useLoaderData`, `useActionData`,
 and the `LoaderFunctionArgs` and `ActionFunctionArgs` types from
-`@szaranger/isomorphic-react-client`:
+`react-router-dom`:
 
 ```tsx
-import { Link, useLoaderData, type LoaderFunctionArgs } from "@szaranger/isomorphic-react-client";
+import { Link, useLoaderData, type LoaderFunctionArgs } from "react-router-dom";
 
 export function loader({ params }: LoaderFunctionArgs) {
   return { id: params.id };

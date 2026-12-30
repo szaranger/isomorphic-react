@@ -6,7 +6,7 @@ import {
   Outlet,
   useActionData,
   useLoaderData,
-} from "@szaranger/isomorphic-react-client";
+} from "react-router-dom";
 import { renderToString } from "react-dom/server";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";

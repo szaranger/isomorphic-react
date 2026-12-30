@@ -1,6 +1,6 @@
 {
   "name": "create-isomorphic-react-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Create an isomorphic React application",
   "license": "MIT",
   "type": "module",
