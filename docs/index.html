@@ -47,15 +47,6 @@
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
       }
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        background-image: radial-gradient(rgba(97, 218, 251, 0.07) 1px, transparent 1px);
-        background-size: 28px 28px;
-        pointer-events: none;
-        z-index: 0;
-      }
 
       a { color: inherit; }
       .wrap {
@@ -274,6 +265,18 @@
         width: 5px; height: 5px; border-radius: 50%;
         background: linear-gradient(135deg, #61dafb, #a8ecff);
         box-shadow: 0 0 10px rgba(97,218,251,0.6);
+      }
+      .hero-visual {
+        margin-top: 40px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(97, 218, 251, 0.16);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
+      }
+      .hero-visual img {
+        display: block;
+        width: 100%;
+        height: auto;
       }
 
       .code-panel {
@@ -672,6 +675,9 @@
             </div>
           </div>
         </div>
+        <div class="hero-visual">
+          <img src="./assets/hero.gif" alt="Animated terminal demo showing create-isomorphic-react-app quick start" loading="lazy" />
+        </div>
       </div>
     </header>
 
@@ -792,7 +798,7 @@
             <p class="label">Quick start</p>
             <h2>Start a new app in minutes.</h2>
           </div>
-          <p>Create an app, install dependencies, and run it. You get SSR, HMR, file-based routing, and a structure that scales with your app &mdash; not your framework config.</p>
+          <p>Create an app, install dependencies, and run it. You get SSR, HMR, file-based routing, a starter layout, and a loader example &mdash; a structure that scales with your app, not your framework config.</p>
         </div>
 
         <div class="two-col">
@@ -810,11 +816,12 @@
               <p><span class="comment"># start dev (Vite HMR + SSR)</span></p>
               <p><span class="prompt">$ </span><span class="cmd">npm run dev</span></p>
               <div class="spacer"></div>
-              <p><span class="comment"># quality checks</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">npm run check</span></p>
+              <p><span class="comment"># typecheck and build</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run typecheck</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run build</span></p>
               <div class="spacer"></div>
-              <p><span class="comment"># static generation (subpath-safe)</span></p>
-              <p><span class="prompt">$ </span><span class="cmd">BASE_URL=/isomorphic-react/ npm run build:static</span></p>
+              <p><span class="comment"># generate static HTML</span></p>
+              <p><span class="prompt">$ </span><span class="cmd">npm run build:static</span></p>
             </div>
           </div>
 
