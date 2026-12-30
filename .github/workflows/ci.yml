@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run typecheck:packages
+      - run: npm run test
+      - run: npm run build
+      - run: npm run generate
+
+      - name: SSG subpath smoke
+        run: |
+          BASE_URL=/isomorphic-react/ npm run build
+          BASE_URL=/isomorphic-react/ npm run generate
+          node scripts/ssg-subpath-smoke.mjs
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E smoke test
+        run: npx playwright test --project=chromium

@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+lib
+dist
+coverage
+playwright-report
+test-results
+my-app
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+!.env.example
