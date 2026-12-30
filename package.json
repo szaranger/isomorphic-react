@@ -11,10 +11,13 @@
     "clean": "rm -rf lib dist coverage playwright-report test-results",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "typecheck:packages": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/server/tsconfig.json && tsc --noEmit -p packages/client/tsconfig.json && tsc --noEmit -p packages/adapter-node/tsconfig.json && tsc --noEmit -p packages/vite-plugin/tsconfig.json",
+    "prebuild:server": "npm run --prefix packages/core build",
     "build:server": "tsc -p tsconfig.server.json",
+    "prebuild:client": "npm run --prefix packages/core build",
     "build:client": "vite build",
     "build": "npm run clean && npm run build:server && npm run build:client",
-    "dev": "tsx watch --clear-screen=false src/server/server.tsx",
+    "predev": "npm run --prefix packages/core build",
+    "dev": "tsx watch --clear-screen=false --exclude '**/vite.config.ts.timestamp-*.mjs' src/server/server.tsx",
     "start": "NODE_ENV=production node lib/src/server/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -29,6 +32,7 @@
     "build:packages": "npm run --prefix packages/core build && npm run --prefix packages/server build && npm run --prefix packages/client build && npm run --prefix packages/adapter-node build && npm run --prefix packages/vite-plugin build"
   },
   "dependencies": {
+    "@szaranger/isomorphic-react-core": "file:packages/core",
     "pino": "^9.9.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

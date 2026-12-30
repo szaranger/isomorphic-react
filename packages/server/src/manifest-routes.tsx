@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { isRouteErrorResponse, useRouteError, type RouteObject } from "react-router-dom";
-import type { RouteDefinition } from "../../core/src/router.js";
+import type { RouteDefinition } from "@szaranger/isomorphic-react-core";
 
 export type { RouteDefinition };
 

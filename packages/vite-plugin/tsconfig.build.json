@@ -6,7 +6,8 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "paths": { "@szaranger/isomorphic-react-core": ["packages/core/dist/index.d.ts"] }
   },
   "include": ["src/**/*"]
 }

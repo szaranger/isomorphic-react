@@ -2,8 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { RouteObject } from "react-router-dom";
-import { scanRouteFiles } from "../../core/src/route-scan.js";
-import type { RouteDefinition } from "../../core/src/router.js";
+import { scanRouteFiles, type RouteDefinition } from "@szaranger/isomorphic-react-core";
 import { type RouteModuleLike, manifestToRouteObjects } from "./manifest-routes.js";
 
 export type LoadedRoutes = {

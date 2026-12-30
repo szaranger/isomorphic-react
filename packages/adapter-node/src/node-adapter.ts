@@ -1,6 +1,6 @@
 import { type IncomingMessage, type ServerResponse, createServer } from "node:http";
 import { Readable } from "node:stream";
-import type { HandleRequest } from "../../core/src/runtime.js";
+import type { HandleRequest } from "@szaranger/isomorphic-react-core";
 
 export type NodeServerHandle = {
   close: () => Promise<void>;

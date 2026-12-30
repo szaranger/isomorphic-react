@@ -42,11 +42,11 @@ Incrementally evolve the existing `isomorphic-react` SSR app into a lightweight 
 ### Goals
 - Introduce pnpm workspace without breaking existing npm-based app workflows.
 - Create initial packages with real, minimal code and clear boundaries:
-  - `@isomorphic-react/core`
-  - `@isomorphic-react/vite`
-  - `@isomorphic-react/client`
-  - `@isomorphic-react/server`
-  - `@isomorphic-react/adapter-node`
+  - `@szaranger/isomorphic-react-core`
+  - `@szaranger/isomorphic-react-vite`
+  - `@szaranger/isomorphic-react-client`
+  - `@szaranger/isomorphic-react-server`
+  - `@szaranger/isomorphic-react-adapter-node`
 - Extract/define framework contracts first (types/interfaces), then move implementation behind them.
 
 ### Work items
@@ -169,7 +169,7 @@ Incrementally evolve the existing `isomorphic-react` SSR app into a lightweight 
 
 ### Work items
 - `isomorphic dev/build/preview/generate`.
-- `create-isomorphic-app`.
+- `create-isomorphic-react-app`.
 - Type generation.
 - Examples: basic, data-loading, nested-layouts.
 - Docs for routing/data/SSR/SSG/adapters.

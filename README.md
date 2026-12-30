@@ -12,6 +12,17 @@ A boilerplate for an isomorphic React app (TypeScript, React 19, React Router, V
 npm install
 ```
 
+## Create a new app
+
+The `create-isomorphic-react-app` CLI must be published before this command is available:
+
+```bash
+npx create-isomorphic-react-app my-app
+cd my-app
+npm install
+npm run dev
+```
+
 ## Development
 
 Starts the Express server with `tsx watch` and Vite middleware (HMR) on the same port:

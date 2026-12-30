@@ -1,4 +1,4 @@
-import type { HandleRequest, RuntimeContext } from "../../core/src/runtime.js";
+import type { HandleRequest, RuntimeContext } from "@szaranger/isomorphic-react-core";
 import type { ReactElement } from "react";
 import { type RenderToHtmlResponseOptions, renderToHtmlResponse } from "./render.js";
 

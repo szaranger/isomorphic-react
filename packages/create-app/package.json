@@ -1,11 +1,15 @@
 {
-  "name": "create-isomorphic-app",
-  "version": "0.0.0",
-  "private": true,
+  "name": "create-isomorphic-react-app",
+  "version": "0.1.0",
+  "description": "Create an isomorphic React application",
+  "license": "MIT",
   "type": "module",
   "bin": {
-    "create-isomorphic-app": "./src/index.js"
+    "create-isomorphic-react-app": "./src/index.js"
   },
+  "files": [
+    "src"
+  ],
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc --noEmit -p tsconfig.json"

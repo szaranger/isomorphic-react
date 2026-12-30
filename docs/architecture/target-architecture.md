@@ -34,7 +34,7 @@ Evolve the current single-package SSR app into a small, reusable, TypeScript-fir
 ```
 isomorphic-react/
 ├── packages/
-│   ├── core/                  # @isomorphic-react/core
+│   ├── core/                  # @szaranger/isomorphic-react-core
 │   │   └── src/
 │   │       ├── config/        # defineConfig, config schema/types
 │   │       ├── router/        # route record/manifest/types, matching helpers
@@ -43,7 +43,7 @@ isomorphic-react/
 │   │       ├── runtime/       # RuntimeContext, adapter interfaces, errors
 │   │       └── index.ts
 │   │
-│   ├── vite-plugin/           # @isomorphic-react/vite
+│   ├── vite-plugin/           # @szaranger/isomorphic-react-vite
 │   │   └── src/
 │   │       ├── routes/        # file scanning -> route descriptors
 │   │       ├── manifest/      # route manifest + route module map generation
@@ -53,7 +53,7 @@ isomorphic-react/
 │   │       ├── build/         # client/server/ssg build orchestration
 │   │       └── index.ts
 │   │
-│   ├── client/                # @isomorphic-react/client
+│   ├── client/                # @szaranger/isomorphic-react-client
 │   │   └── src/
 │   │       ├── hydration.tsx  # hydrateRoot wiring
 │   │       ├── router.tsx     # createBrowserRouter/data-router client setup
@@ -61,7 +61,7 @@ isomorphic-react/
 │   │       ├── prefetch.ts    # link/prefetch helpers
 │   │       └── index.ts
 │   │
-│   ├── server/                # @isomorphic-react/server
+│   ├── server/                # @szaranger/isomorphic-react-server
 │   │   └── src/
 │   │       ├── request-handler.ts # Web Request -> Response
 │   │       ├── render.tsx     # SSR (pipeable/readable) + Suspense/streaming
@@ -70,14 +70,14 @@ isomorphic-react/
 │   │       ├── errors.ts      # error normalization/safe responses
 │   │       └── index.ts
 │   │
-│   ├── adapter-node/          # @isomorphic-react/adapter-node
+│   ├── adapter-node/          # @szaranger/isomorphic-react-adapter-node
 │   │   └── src/
 │   │       ├── listen.ts      # Node http server start/shutdown
 │   │       ├── node-web.ts    # Node req/res <-> Web Request/Response bridge
 │   │       ├── static.ts      # static asset serving for prod
 │   │       └── index.ts
 │   │
-│   └── create-app/            # create-isomorphic-app (later phase)
+│   └── create-app/            # create-isomorphic-react-app (later phase)
 │
 ├── examples/
 │   ├── basic/                 # migrated current app (reference/migration test)
@@ -92,7 +92,7 @@ This is a target; packages are created only when they contain real functionality
 
 ## Package responsibilities and public surface
 
-### `@isomorphic-react/core`
+### `@szaranger/isomorphic-react-core`
 Owns framework contracts (no Node/Express/Vite runtime dependencies).
 
 - `defineConfig()`
@@ -104,7 +104,7 @@ Owns framework contracts (no Node/Express/Vite runtime dependencies).
 
 **Must not import:** `adapter-node`, Express, Node HTTP, Vite internals.
 
-### `@isomorphic-react/vite`
+### `@szaranger/isomorphic-react-vite`
 Owns build-time/dev-time integration.
 
 - Scan `src/routes` (configurable) for route files.
@@ -116,7 +116,7 @@ Owns build-time/dev-time integration.
 
 **Depends on:** `core` types/utilities, Vite, Node fs/path (build-time only).
 
-### `@isomorphic-react/client`
+### `@szaranger/isomorphic-react-client`
 Owns browser runtime.
 
 - Hydration (`hydrateRoot`) with data router + initial data.
@@ -126,7 +126,7 @@ Owns browser runtime.
 
 **Depends on:** `core`, `react`, `react-dom`, `react-router` (data router APIs).
 
-### `@isomorphic-react/server`
+### `@szaranger/isomorphic-react-server`
 Owns framework SSR/runtime on Web APIs.
 
 - `handleRequest(request, context): Promise<Response>`.
@@ -139,7 +139,7 @@ Owns framework SSR/runtime on Web APIs.
 **Depends on:** `core`, React/ReactDOM server, React Router server/data APIs.
 **Must not import:** Express.
 
-### `@isomorphic-react/adapter-node`
+### `@szaranger/isomorphic-react-adapter-node`
 Owns Node deployment.
 
 - Convert Node IncomingMessage/ServerResponse to Web Request/Response and back (or use Node's built-in Web Request/Response support where appropriate, with a compatibility layer).
@@ -149,7 +149,7 @@ Owns Node deployment.
 
 **Depends on:** `server` handler contract, `core` types, Node built-ins; may use Express internally as an implementation detail *only inside this adapter during migration* if needed, but the public contract remains Web-standard. Preferred end-state: no Express required.
 
-### `create-isomorphic-app`
+### `create-isomorphic-react-app`
 Scaffolds an app using framework conventions.
 
 ## Dependency boundaries
@@ -234,7 +234,7 @@ Server and client consume the same manifest shape (different module loading stra
 
 ```ts
 // isomorphic-react.config.ts
-import { defineConfig } from "@isomorphic-react/core";
+import { defineConfig } from "@szaranger/isomorphic-react-core";
 
 export default defineConfig({
   routesDir: "src/routes",

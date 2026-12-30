@@ -14,11 +14,11 @@
     "types": ["node", "vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@isomorphic-react/core": ["packages/core/src/index.ts"],
-      "@isomorphic-react/server": ["packages/server/src/index.ts"],
-      "@isomorphic-react/client": ["packages/client/src/index.ts"],
-      "@isomorphic-react/adapter-node": ["packages/adapter-node/src/index.ts"],
-      "@isomorphic-react/vite": ["packages/vite-plugin/src/index.ts"]
+      "@szaranger/isomorphic-react-core": ["packages/core/src/index.ts"],
+      "@szaranger/isomorphic-react-server": ["packages/server/src/index.ts"],
+      "@szaranger/isomorphic-react-client": ["packages/client/src/index.ts"],
+      "@szaranger/isomorphic-react-adapter-node": ["packages/adapter-node/src/index.ts"],
+      "@szaranger/isomorphic-react-vite": ["packages/vite-plugin/src/index.ts"]
     }
   },
   "include": [

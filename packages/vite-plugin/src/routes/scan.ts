@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { RouteDefinition } from "@isomorphic-react/core";
-import { scanRouteFiles } from "../../../core/src/route-scan.js";
+import { scanRouteFiles, type RouteDefinition } from "@szaranger/isomorphic-react-core";
 
 
 export type ScanRoutesOptions = {

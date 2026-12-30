@@ -1,15 +1,17 @@
 {
-  "name": "@isomorphic-react/core",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@szaranger/isomorphic-react-core",
+  "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
+  "files": ["dist", "src"],
+  "engines": { "node": ">=20.11.0" },
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     }
   },
-  "types": "./src/index.ts",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json"

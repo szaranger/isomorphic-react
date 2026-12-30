@@ -8,11 +8,11 @@ export default defineConfig({
   plugins: [isomorphicReact()],
   resolve: {
     alias: {
-      "@isomorphic-react/core": r("packages/core/src/index.ts"),
-      "@isomorphic-react/server": r("packages/server/src/index.ts"),
-      "@isomorphic-react/client": r("packages/client/src/index.ts"),
-      "@isomorphic-react/adapter-node": r("packages/adapter-node/src/index.ts"),
-      "@isomorphic-react/vite": r("packages/vite-plugin/src/index.ts"),
+      "@szaranger/isomorphic-react-core": r("packages/core/src/index.ts"),
+      "@szaranger/isomorphic-react-server": r("packages/server/src/index.ts"),
+      "@szaranger/isomorphic-react-client": r("packages/client/src/index.ts"),
+      "@szaranger/isomorphic-react-adapter-node": r("packages/adapter-node/src/index.ts"),
+      "@szaranger/isomorphic-react-vite": r("packages/vite-plugin/src/index.ts"),
     },
   },
   esbuild: {
