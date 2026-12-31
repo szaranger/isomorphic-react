@@ -36,6 +36,22 @@ The scanner throws on conflicting sibling routes that resolve to the same match 
 
 Conflict errors include the directory and the conflicting route IDs.
 
+## Validated search params
+
+A route may export a synchronous `validateSearch(searchParams: URLSearchParams)`
+function. Its return type is available to loaders through
+`RouteLoaderArgs<typeof validateSearch>`, actions through
+`RouteActionArgs<typeof validateSearch>`, and the route component through
+`RouteSearchProps<typeof validateSearch>`. The server and client route objects
+run the validator before loaders/actions; the component receives the parsed
+value as its `search` prop. Vite type generation emits `RouteSearchByPath` and
+`RouteSearch<"/route">` keyed by route path.
+
+Validators should be deterministic and side-effect-free because they run before
+data functions and when rendering the route component. Throw a `Response` with
+status 400 to reject invalid input; the router renders the route error boundary
+with that status.
+
 ## Current runtime (migration state)
 
 - Server: scans routes from filesystem at runtime (`src/server/route-loader.ts`) and renders with React Router Data APIs.

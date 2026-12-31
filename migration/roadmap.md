@@ -39,6 +39,9 @@ Incrementally evolve the existing `isomorphic-react` SSR app into a lightweight 
 
 ## Phase 1 - Framework foundation
 
+- Publish `@szaranger/isomorphic-react` as the primary umbrella package.
+- Keep npm root scripts canonical and pnpm as the workspace implementation.
+
 ### Goals
 - Introduce pnpm workspace without breaking existing npm-based app workflows.
 - Create initial packages with real, minimal code and clear boundaries:
@@ -92,7 +95,8 @@ Incrementally evolve the existing `isomorphic-react` SSR app into a lightweight 
 ## Phase 3 - Data loading
 
 ### Goals
-- Framework-managed typed loader/action contracts.
+- Framework-managed SSR, serialization, and type generation for React Router
+  `loader`/`action` exports.
 
 ### Work items
 - Define `loader`/`action` signatures (`Request`, `params`, context).
