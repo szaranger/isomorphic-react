@@ -121,6 +121,14 @@ npm run test:e2e
 - `tests/unit/` - Vitest + RTL + Supertest tests
 - `tests/e2e/` - Playwright smoke tests
 
+## Docs
+
+- [Website](https://szaranger.github.io/isomorphic-react/) - project overview and quick start
+- [Usage guide](docs/usage.md) - create an app, run dev, build for SSR, and generate static output
+- [Architecture](docs/architecture/) - routing, current state, and target architecture notes
+- [Migration roadmap](docs/migration/roadmap.md) - planned migration and framework evolution
+- [ADRs](docs/adr/) - architecture decisions and tradeoffs
+
 ## License
 
 [MIT](http://isekivacenz.mit-license.org/)
