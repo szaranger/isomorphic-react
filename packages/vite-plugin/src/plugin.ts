@@ -31,7 +31,7 @@ export function isomorphicReact(options: IsomorphicReactViteOptions = {}) {
     const manifest = { routes: scanRoutes({ routesDir: absRoutesDir }) };
     const outPath = path.resolve(process.cwd(), typegen);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, renderRouteTypes(manifest.routes));
+    fs.writeFileSync(outPath, renderRouteTypes(manifest.routes, absRoutesDir, outPath));
   }
 
   return {
@@ -42,7 +42,11 @@ export function isomorphicReact(options: IsomorphicReactViteOptions = {}) {
       writeTypegen();
     },
 
-    configureServer(server: { watcher: { add: (p: string) => void; on: (e: string, cb: (file: string) => void) => void }; moduleGraph: { getModuleById: (id: string) => unknown; invalidateModule: (m: never) => void }; ws: { send: (p: { type: string }) => void } }) {
+    configureServer(server: {
+      watcher: { add: (p: string) => void; on: (e: string, cb: (file: string) => void) => void };
+      moduleGraph: { getModuleById: (id: string) => unknown; invalidateModule: (m: never) => void };
+      ws: { send: (p: { type: string }) => void };
+    }) {
       const absRoutesDir = path.resolve(process.cwd(), routesDir);
       server.watcher.add(absRoutesDir);
       const invalidate = (file: string) => {
@@ -112,9 +116,16 @@ function collectFiles(routes: ManifestRoute[]): string[] {
   return [...new Set(out)];
 }
 
-function renderRouteTypes(routes: RouteDefinition[]): string {
+function renderRouteTypes(
+  routes: RouteDefinition[],
+  routesDir: string,
+  typegenPath: string,
+): string {
   const paths = collectRoutePaths(routes).sort();
   const union = paths.length > 0 ? paths.map((p) => JSON.stringify(p)).join(" | ") : "never";
+  const searchTypes = groupRouteSearchTypes(
+    collectRouteSearchTypes(routes, routesDir, typegenPath),
+  );
   return [
     "// Generated! by @szaranger/isomorphic-react-vite. Do not edit by hand.",
     "// Initial route type generation (Phase 2).",
@@ -125,7 +136,68 @@ function renderRouteTypes(routes: RouteDefinition[]): string {
     ...collectRouteParamTypes(routes).map((line) => `  ${line}`),
     "};",
     "",
+    "type RouteSearchFor<Module> = Module extends { validateSearch: (...args: infer _Args) => infer Search }",
+    "  ? Search",
+    "  : never;",
+    "",
+    "export type RouteSearchByPath = {",
+    ...searchTypes.map(
+      ([routePath, modulePaths]) =>
+        `  ${JSON.stringify(routePath)}: ${modulePaths.map((modulePath) => `RouteSearchFor<typeof import(${JSON.stringify(modulePath)})>`).join(" | ")};`,
+    ),
+    "};",
+    "",
+    "export type RouteSearch<Path extends keyof RouteSearchByPath> = RouteSearchByPath[Path];",
+    "",
   ].join("\n");
+}
+
+function groupRouteSearchTypes(entries: Array<[string, string]>): Array<[string, string[]]> {
+  const grouped = new Map<string, Set<string>>();
+  for (const [routePath, modulePath] of entries) {
+    const modules = grouped.get(routePath) ?? new Set<string>();
+    modules.add(modulePath);
+    grouped.set(routePath, modules);
+  }
+  return [...grouped.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([routePath, modulePaths]) => [routePath, [...modulePaths]]);
+}
+
+function collectRouteSearchTypes(
+  routes: RouteDefinition[],
+  routesDir: string,
+  typegenPath: string,
+  parent = "",
+): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  for (const route of routes) {
+    if (route.index) {
+      if (route.file)
+        out.push([parent || "/", toTypeImportPath(route.file, routesDir, typegenPath)]);
+      continue;
+    }
+    if (!route.path || route.path === "*") {
+      if (route.children) {
+        out.push(...collectRouteSearchTypes(route.children, routesDir, typegenPath, parent));
+      }
+      continue;
+    }
+
+    const full = joinPaths(parent, route.path);
+    if (route.file) out.push([full, toTypeImportPath(route.file, routesDir, typegenPath)]);
+    if (route.children) {
+      out.push(...collectRouteSearchTypes(route.children, routesDir, typegenPath, full));
+    }
+  }
+  return out;
+}
+
+function toTypeImportPath(routeFile: string, routesDir: string, typegenPath: string): string {
+  const routePath = path.resolve(routesDir, routeFile);
+  const relative = path.relative(path.dirname(typegenPath), routePath).split(path.sep).join("/");
+  const withRelativePrefix = relative.startsWith(".") ? relative : `./${relative}`;
+  return withRelativePrefix.replace(/\.tsx$/, ".js").replace(/\.ts$/, ".js");
 }
 
 function collectRoutePaths(routes: RouteDefinition[], parent = ""): string[] {

@@ -18,7 +18,8 @@ Evolve the current single-package SSR app into a small, reusable, TypeScript-fir
 
 3. **Framework-owned DX, not framework-mode adoption**
    - We own file conventions, route manifest generation, server/client runtime wiring, document/data serialization, CLI, and adapters.
-   - React Router is an internal dependency/primitive, not the product surface.
+   - React Router navigation/UI APIs remain directly available to app authors.
+   - Direct imports are navigation/UI escape hatches, not a second framework router implementation.
 
 4. **Explicit server/client/shared boundaries**
    - `*.server.*` (or server-only entrypoints) must never enter client bundles.
@@ -92,6 +93,10 @@ This is a target; packages are created only when they contain real functionality
 
 ## Package responsibilities and public surface
 
+`@szaranger/isomorphic-react` is the primary umbrella package for normal app
+adoption. Individual packages remain package-boundary and advanced-integration
+entrypoints.
+
 ### `@szaranger/isomorphic-react-core`
 Owns framework contracts (no Node/Express/Vite runtime dependencies).
 
@@ -103,6 +108,8 @@ Owns framework contracts (no Node/Express/Vite runtime dependencies).
 - Shared errors/utilities (safe for server+client).
 
 **Must not import:** `adapter-node`, Express, Node HTTP, Vite internals.
+
+Core must not re-export React Router types/APIs as the umbrella package surface.
 
 ### `@szaranger/isomorphic-react-vite`
 Owns build-time/dev-time integration.
@@ -149,6 +156,9 @@ Owns Node deployment.
 
 **Depends on:** `server` handler contract, `core` types, Node built-ins; may use Express internally as an implementation detail *only inside this adapter during migration* if needed, but the public contract remains Web-standard. Preferred end-state: no Express required.
 
+The umbrella package may re-export Node start conveniences; `adapter-node`
+remains the owner of Node HTTP deployment behavior.
+
 ### `create-isomorphic-react-app`
 Scaffolds an app using framework conventions.
 
@@ -188,9 +198,12 @@ Forbidden:
 
 ### Route module exports (server-capable)
 - `default` - route component
-- `loader` - data loader
-- `action` - mutation handler (phase-gated)
+- React Router `loader` - data loader
+- React Router `action` - mutation handler
 - `meta` / `headers` / `ErrorBoundary` (as adopted)
+
+The framework owns SSR, hydration, serialization, and type generation for these
+exports. Direct React Router imports remain limited to UI/navigation APIs.
 
 ### Manifest
 A generated manifest is the single source of truth:

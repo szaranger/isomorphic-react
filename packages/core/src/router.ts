@@ -12,15 +12,48 @@ export type ActionArgs<
   params: Params;
 };
 
+export type SearchValidator = (searchParams: URLSearchParams) => Record<string, unknown>;
+
+export type RouteLoaderArgs<
+  Validator extends SearchValidator,
+  Params extends Record<string, string | undefined> = Record<string, string | undefined>,
+> = LoaderArgs<Params> & {
+  search: ReturnType<Validator>;
+};
+
+export type RouteActionArgs<
+  Validator extends SearchValidator,
+  Params extends Record<string, string | undefined> = Record<string, string | undefined>,
+> = ActionArgs<Params> & {
+  search: ReturnType<Validator>;
+};
+
+export type RouteSearchProps<Validator extends SearchValidator> = {
+  search: ReturnType<Validator>;
+};
+
 export type RouteComponentProps<Data = unknown> = {
   data?: Data;
   params: Record<string, string | undefined>;
 };
 
-export type RouteModule<Data = unknown> = {
-  default: (props: RouteComponentProps<Data>) => unknown;
-  loader?: (args: LoaderArgs) => Promise<Data> | Data;
-  action?: (args: ActionArgs) => Promise<unknown> | unknown;
+export type RouteModule<
+  Data = unknown,
+  Validator extends SearchValidator | undefined = undefined,
+> = {
+  default: (
+    props: RouteComponentProps<Data> &
+      (Validator extends SearchValidator ? RouteSearchProps<Validator> : object),
+  ) => unknown;
+  validateSearch?: Validator;
+  loader?: (
+    args: LoaderArgs &
+      (Validator extends SearchValidator ? { search: ReturnType<Validator> } : object),
+  ) => Promise<Data> | Data;
+  action?: (
+    args: ActionArgs &
+      (Validator extends SearchValidator ? { search: ReturnType<Validator> } : object),
+  ) => Promise<unknown> | unknown;
 };
 
 export type RouteDefinition = {
