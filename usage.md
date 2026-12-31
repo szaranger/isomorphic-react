@@ -217,3 +217,32 @@ the low-level `hydrateApp` API.
 - `packages/adapter-node` - Node adapter + static/dev Node HTTP glue
 - `packages/vite-plugin` - route manifest virtual module + typegen
 - `src/` - example app (basic)
+
+## Docs in the app
+
+The project docs website (`docs/`) is also served by the example app:
+
+- **Dev:** run `npm run dev` and open `http://localhost:3000/docs/`
+- **Prod (Node):** run `npm run build && npm start` and open `http://localhost:3000/docs/`
+- **Build output:** `npm run build` copies `docs/` to `dist/client/docs/` (and SSG output includes it via `dist/client` copy)
+
+The standalone docs site can still be served/published separately with:
+
+```bash
+npm run website
+npm run publish:website
+```
+
+## AI / agent workflow
+
+This repo ships agent-friendly context for AI coding tools:
+
+- [`AGENTS.md`](../AGENTS.md) is the repo runbook (setup, commands, conventions, validation).
+- [`.agents/skills/`](../.agents/skills/) contains portable project skills for common workflows (`add-route`, `add-package`, `release-packages`, `triage-issue`). Compatibility symlinks are provided for OpenCode/Claude-style discovery (`.opencode/skills/`, `.claude/skills/`, `skills/`).
+- [`docs/agents/architecture.md`](./agents/architecture.md) gives a quick “where to change what” map.
+
+When making non-trivial changes, run the full local gate:
+
+```bash
+npm run check
+```
