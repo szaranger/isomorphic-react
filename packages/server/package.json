@@ -1,6 +1,6 @@
 {
   "name": "@szaranger/isomorphic-react-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "files": ["dist", "src"],
@@ -21,7 +21,8 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@szaranger/isomorphic-react-core": "^0.1.0"
+    "@szaranger/isomorphic-react-core": "^0.1.1",
+    "@szaranger/isomorphic-react-routing": "^0.1.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

@@ -11,7 +11,8 @@ for lower-level integration and internal package boundaries.
 The framework route API is framework-owned file conventions and/or
 `defineRoutes()` configuration that produces the generated route manifest.
 
-Route files are canonical; `defineRoutes()` is an escape hatch.
+Route files are canonical; `defineRoutes()` is an escape hatch. Pass its
+manifest to both the Vite plugin and server handler.
 
 ## React Router API
 

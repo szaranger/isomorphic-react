@@ -48,6 +48,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Route API
 
+The intended adoption model is `@szaranger/isomorphic-react` plus React,
+React DOM, and the `react-router-dom` peer. Route files are the primary route
+API; the framework owns the manifest and creates the data routers. Import
+framework APIs from the umbrella package and its `/client`, `/server`, `/node`,
+and `/vite` entrypoints. The individual packages remain available for advanced
+integration.
+
 Route modules import `Link`, `Outlet`, `Form`, `useLoaderData`, `useActionData`,
 and the `LoaderFunctionArgs` and `ActionFunctionArgs` types from
 `react-router-dom`:
@@ -67,9 +74,38 @@ export default function User() {
 
 React Router remains the routing engine. The client and server packages both
 declare `react-router-dom` 7 as a peer; applications must install a compatible
-version and ensure their router providers and route modules resolve the same
-React Router instance. Framework integration code may still use React Router
-directly.
+version. Applications do not need to install `react-router` separately or
+construct a data router. Framework integration code may use lower-level React
+Router APIs directly.
+
+The umbrella package and updated scaffold must be published before a new app
+can install these versions from npm.
+
+To try the current unpublished packages from this repository, run:
+
+```bash
+pnpm create:my-app
+pnpm install:my-app
+pnpm dev:my-app
+```
+
+The local install links the workspace packages and builds them without reading
+or updating the workspace lockfile. It does not publish them or make the
+generated app independently installable from npm.
+
+## Publishing
+
+After signing in to npm with permission to publish the packages, run:
+
+```bash
+pnpm publish:packages
+```
+
+This builds and publishes the framework packages in dependency order, then
+publishes the scaffold. It publishes the current working tree without Git
+checks; review changes first and increment versions for changed packages,
+because published versions cannot be replaced. A failed release may leave
+some packages published; rerun the command after resolving the failure.
 
 ## Quality checks
 

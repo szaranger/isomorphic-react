@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "paths": {
+      "@szaranger/isomorphic-react-core": ["packages/core/dist/index.d.ts"],
+      "@szaranger/isomorphic-react-client": ["packages/client/dist/index.d.ts"],
+      "@szaranger/isomorphic-react-server": ["packages/server/dist/index.d.ts"],
+      "@szaranger/isomorphic-react-adapter-node": ["packages/adapter-node/dist/index.d.ts"],
+      "@szaranger/isomorphic-react-vite": ["packages/vite-plugin/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

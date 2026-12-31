@@ -1,0 +1,26 @@
+{
+  "name": "@szaranger/isomorphic-react-routing",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist", "src"],
+  "engines": { "node": ">=20.11.0" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@szaranger/isomorphic-react-core": "^0.1.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-router-dom": "^7.0.0"
+  }
+}

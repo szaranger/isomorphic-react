@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 
+declare module "virtual:isomorphic-react/client" {
+  import type { HydrateRoutesOptions } from "@szaranger/isomorphic-react-client";
+  export function hydrate(
+    options?: Omit<HydrateRoutesOptions, "routeManifest" | "routeModules">,
+  ): void;
+}
+
 declare module "virtual:isomorphic-react/routes" {
   export type RouteDefinition = {
     id: string;

@@ -223,7 +223,7 @@ Server and client consume the same manifest shape (different module loading stra
 - Loaders run on server for SSR requests by default.
 - On client navigation, framework calls loader endpoints / route data fetch (implementation choice documented in Phase 3) and reuses the same loader contract.
 - Initial loader data is serialized safely into the HTML and used for hydration.
-- Serialization is explicit (JSON-compatible by default; clear error for unsupported values; no silent undefined behavior).
+- Serialization is explicit and accepts JSON-compatible values by default. `undefined`, `Date`, `Set`, and other non-JSON values fail with a clear error instead of being silently omitted or coerced; applications must encode them as JSON values before returning loader data.
 - Route components receive typed `loaderData`/`data`.
 
 ## Rendering model (target)

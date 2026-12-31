@@ -67,3 +67,31 @@ export type RouteDefinition = {
 export type RouteManifest = {
   routes: RouteDefinition[];
 };
+
+export function defineRoutes(routes: RouteDefinition[]): RouteManifest {
+  const ids = new Set<string>();
+  const validate = (items: RouteDefinition[]) => {
+    for (const route of items) {
+      if (!route.id || ids.has(route.id)) {
+        throw new Error(`Missing or duplicate route id: ${route.id}`);
+      }
+      ids.add(route.id);
+      if (route.index && (route.path || route.children?.length)) {
+        throw new Error(`Index route "${route.id}" cannot have a path or children`);
+      }
+      if (
+        route.file &&
+        (route.file.includes("\\") ||
+          route.file.includes(":") ||
+          route.file.startsWith("/") ||
+          route.file.split("/").some((part) => part === "." || part === "..") ||
+          /\.server\.[^.]+$/.test(route.file))
+      ) {
+        throw new Error(`Invalid route file: ${route.file}`);
+      }
+      if (route.children) validate(route.children);
+    }
+  };
+  validate(routes);
+  return { routes };
+}

@@ -15,6 +15,7 @@
     "baseUrl": ".",
     "paths": {
       "@szaranger/isomorphic-react-core": ["packages/core/src/index.ts"],
+      "@szaranger/isomorphic-react-routing": ["packages/routing/src/index.tsx"],
       "@szaranger/isomorphic-react-server": ["packages/server/src/index.ts"],
       "@szaranger/isomorphic-react-client": ["packages/client/src/index.ts"],
       "@szaranger/isomorphic-react-adapter-node": ["packages/adapter-node/src/index.ts"],

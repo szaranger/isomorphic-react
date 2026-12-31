@@ -25,21 +25,21 @@ describe("create-isomorphic-react-app", () => {
       expect(fs.readFileSync(path.join(target, "vite.config.ts"), "utf8")).toContain(
         "isomorphicReact",
       );
-      const manifestRoutes = fs.readFileSync(
-        path.join(target, "src/shared/manifest-routes.tsx"),
-        "utf8",
-      );
-      expect(manifestRoutes).toContain("@szaranger/isomorphic-react-server/manifest-routes");
       const packageJson = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
-      expect(packageJson.dependencies["@szaranger/isomorphic-react-core"]).toBe("^0.1.0");
-      expect(packageJson.dependencies["@szaranger/isomorphic-react-client"]).toBe("^0.1.0");
+      expect(packageJson.dependencies["@szaranger/isomorphic-react"]).toBe("^0.1.0");
       expect(packageJson.dependencies["react-router-dom"]).toBeTruthy();
+      expect(packageJson.dependencies["react-router"]).toBeUndefined();
+      expect(packageJson.dependencies["@szaranger/isomorphic-react-server"]).toBeUndefined();
       expect(fs.readFileSync(path.join(target, "src/routes/index.tsx"), "utf8")).toContain(
         'from "react-router-dom"',
       );
       expect(fs.readFileSync(path.join(target, "src/client/entry.tsx"), "utf8")).toContain(
         'import "./styles.css";',
       );
+      expect(fs.readFileSync(path.join(target, "src/client/entry.tsx"), "utf8")).toContain(
+        'from "virtual:isomorphic-react/client"',
+      );
+      expect(fs.existsSync(path.join(target, "src/shared/routes.tsx"))).toBe(false);
       expect(packageJson.scripts.typecheck).toBe("tsc --noEmit");
       expect(fs.existsSync(path.join(target, ".env.example"))).toBe(true);
       expect(fs.existsSync(path.join(target, "src/shared/components/Layout.tsx"))).toBe(true);
@@ -50,7 +50,9 @@ describe("create-isomorphic-react-app", () => {
       expect(fs.readFileSync(path.join(target, "src/server/generate.ts"), "utf8")).toContain(
         "/users/42",
       );
-      expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).toContain("npm run typecheck");
+      expect(fs.readFileSync(path.join(target, "README.md"), "utf8")).toContain(
+        "npm run typecheck",
+      );
 
       await build({
         root: target,
@@ -59,10 +61,8 @@ describe("create-isomorphic-react-app", () => {
         plugins: [isomorphicReact()],
         resolve: {
           alias: {
-            "@szaranger/isomorphic-react-client": path.resolve("packages/client/src/index.ts"),
-            "@szaranger/isomorphic-react-server/manifest-routes": path.resolve(
-              "packages/server/src/manifest-routes.tsx",
-            ),
+            "@szaranger/isomorphic-react/client": path.resolve("packages/client/src/index.ts"),
+            "@szaranger/isomorphic-react-routing": path.resolve("packages/routing/src/index.tsx"),
             "@szaranger/isomorphic-react-core": path.resolve("packages/core/src/index.ts"),
           },
         },
@@ -96,5 +96,39 @@ describe("create-isomorphic-react-app", () => {
     });
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("Usage: create-isomorphic-react-app");
+  });
+
+  it("adds umbrella dependencies without overwriting existing app files or versions", () => {
+    const dir = path.join(process.cwd(), `.iso-init-${randomUUID()}`);
+    fs.mkdirSync(path.join(dir, "src/client"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({
+        name: "existing",
+        scripts: { dev: "existing-dev" },
+        dependencies: { "react-router-dom": "^7.0.0" },
+      }),
+    );
+    fs.writeFileSync(path.join(dir, "src/client/entry.tsx"), "// existing entry\n");
+    try {
+      const result = spawnSync(
+        process.execPath,
+        ["packages/create-app/src/index.js", "--init", dir],
+        {
+          cwd: process.cwd(),
+          encoding: "utf8",
+        },
+      );
+      expect(result.status).toBe(0);
+      const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+      expect(pkg.dependencies["@szaranger/isomorphic-react"]).toBe("^0.1.0");
+      expect(pkg.dependencies["react-router-dom"]).toBe("^7.0.0");
+      expect(pkg.scripts.dev).toBe("existing-dev");
+      expect(fs.readFileSync(path.join(dir, "src/client/entry.tsx"), "utf8")).toBe(
+        "// existing entry\n",
+      );
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,8 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import {
+  type RouteDefinition,
+  type RouteManifest,
+  defineRoutes,
+  scanRouteFiles,
+} from "@szaranger/isomorphic-react-core";
 import type { RouteObject } from "react-router-dom";
-import { scanRouteFiles, type RouteDefinition } from "@szaranger/isomorphic-react-core";
 import { type RouteModuleLike, manifestToRouteObjects } from "./manifest-routes.js";
 
 export type LoadedRoutes = {
@@ -11,10 +16,14 @@ export type LoadedRoutes = {
   isNotFoundPath: (pathname: string) => boolean;
 };
 
-export async function loadRoutesFromDir(routesDir: string): Promise<LoadedRoutes> {
+export async function loadRoutesFromDir(
+  routesDir: string,
+  configuredManifest?: RouteManifest,
+): Promise<LoadedRoutes> {
   const abs = path.resolve(routesDir);
-  const relFiles = collectRouteFiles(abs).map((full) => toPosix(path.relative(abs, full)));
-  const manifestRoutes = scanRouteFiles(relFiles);
+  const manifestRoutes = configuredManifest
+    ? defineRoutes(configuredManifest.routes).routes
+    : scanRouteFiles(collectRouteFiles(abs).map((full) => toPosix(path.relative(abs, full))));
   const modules = await importRouteModules(abs, manifestRoutes);
   const routes = manifestToRouteObjects(manifestRoutes, modules);
 
@@ -36,7 +45,10 @@ async function importRouteModules(
   const files = collectFiles(routes);
   const entries = await Promise.all(
     files.map(async (file) => {
-      const abs = path.resolve(routesDir, file);
+      const sourcePath = path.resolve(routesDir, file);
+      const compiledPath = sourcePath.replace(/\.(tsx|ts|jsx)$/, ".js");
+      const abs =
+        !fs.existsSync(sourcePath) && fs.existsSync(compiledPath) ? compiledPath : sourcePath;
       const mod = (await import(pathToFileURL(abs).href)) as RouteModuleLike;
       const serverMod = await importOptionalServerModule(abs);
       // Server-only companion can provide loader/action without being bundled for client.

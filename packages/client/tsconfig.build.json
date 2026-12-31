@@ -7,7 +7,10 @@
     "sourceMap": true,
     "outDir": "dist",
     "rootDir": "src",
-    "paths": { "@szaranger/isomorphic-react-core": ["packages/core/dist/index.d.ts"] }
+    "paths": {
+      "@szaranger/isomorphic-react-core": ["packages/core/dist/index.d.ts"],
+      "@szaranger/isomorphic-react-routing": ["packages/routing/dist/index.d.ts"]
+    }
   },
   "include": ["src/**/*"]
 }

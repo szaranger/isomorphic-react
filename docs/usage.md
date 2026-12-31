@@ -1,5 +1,34 @@
 # Usage
 
+## Choosing isomorphic-react
+
+Choose isomorphic-react when you want a React application with file-based
+routing, route loaders and actions, server-side rendering or static generation,
+and Vite-based development. The framework owns route discovery, data handling,
+SSR, and hydration; React Router remains the routing foundation and its UI and
+navigation APIs are available to route modules. The Node adapter provides a
+server deployment path, while static output can be deployed without a Node
+runtime.
+
+Consider the alternatives when their conventions or ecosystem better fit your
+project:
+
+- [Next.js](https://nextjs.org/) if you prefer its integrated framework
+  conventions and ecosystem.
+- [React Router v7](https://reactrouter.com/) if you want to use its framework
+  mode and conventions directly.
+- [TanStack Start](https://tanstack.com/start/latest) if its TanStack-centered
+  full-stack approach fits your application.
+- [Astro](https://astro.build/) for a content-first site that fits its islands
+  and multi-framework model.
+
+This project is evolving, and its ecosystem and production track record are
+smaller than those of established frameworks. Check the examples and package
+publication status before adopting it, particularly if your project depends on
+a mature integration or deployment ecosystem. See the
+[architecture overview](./architecture/target-architecture.md) for the design
+goals and boundaries.
+
 ## Create / add to a project
 
 ```bash
@@ -58,6 +87,12 @@ The generated static site is emitted to `dist/static/` (includes `404.html`).
 ## Route conventions
 
 Routes live in `src/routes/`.
+Install `@szaranger/isomorphic-react`, `react`, `react-dom`, and a compatible
+`react-router-dom` peer. Use `react-router-dom` for UI, navigation, and
+loader/action types; leave router construction and route data ownership to
+the framework. Do not separately install `react-router` for a normal app.
+The umbrella package and updated scaffold must be published before these
+versions can be installed from npm.
 
 - `index.tsx` -> `/`
 - `about.tsx` -> `/about`
@@ -74,6 +109,20 @@ Route modules may export:
 - `validateSearch` (parse and validate URL query parameters)
 - `ErrorBoundary`
 
+### Loader data serialization
+
+Loader and action data must contain JSON-compatible values. The framework
+rejects `undefined`, `Date`, `Set`, and other unsupported values with a clear
+serialization error rather than silently omitting or coercing them. Convert
+such values explicitly before returning data, for example:
+
+```ts
+return {
+  expiresAt: expiresAt?.toISOString() ?? null,
+  tags: [...tags],
+};
+```
+
 ### Typed search parameters
 
 Export a synchronous `validateSearch(URLSearchParams)` function. The framework
@@ -86,7 +135,7 @@ import type {
   RouteActionArgs,
   RouteLoaderArgs,
   RouteSearchProps,
-} from "@szaranger/isomorphic-react-core";
+} from "@szaranger/isomorphic-react";
 
 export function validateSearch(params: URLSearchParams) {
   const page = Number(params.get("page") ?? 1);
@@ -113,6 +162,52 @@ The validator return type is inferred by both helper types. Vite type generation
 also adds `RouteSearchByPath` and `RouteSearch<"/route">` to `src/routes.gen.d.ts`.
 Validators run during rendering as well, so keep them deterministic and
 side-effect-free.
+
+### Programmatic routes
+
+For an explicit route table, export a single manifest using `defineRoutes`.
+Paths in `file` are relative to the routes directory; an empty file denotes a
+pathless grouping route. Use unique IDs, and do not give index routes a path
+or children.
+
+```ts
+// src/shared/route-manifest.ts
+import { defineRoutes } from "@szaranger/isomorphic-react";
+
+export const routeManifest = defineRoutes([
+  { id: "home", index: true, file: "index.tsx" },
+  { id: "user", path: "people/:id", file: "users/[id].tsx" },
+]);
+```
+
+Pass the same manifest to both the Vite plugin and each server handler
+(including static generation):
+
+```ts
+// vite.config.ts
+import { defineConfig } from "vite";
+import { isomorphicReact } from "@szaranger/isomorphic-react/vite";
+import { routeManifest } from "./src/shared/route-manifest.js";
+
+export default defineConfig({ plugins: [isomorphicReact({ routeManifest })] });
+```
+
+```ts
+// In the server entry and static generator
+import { createWebHandler } from "@szaranger/isomorphic-react/server";
+import { routeManifest } from "../shared/route-manifest.js";
+
+const handler = await createWebHandler({ routesDir, routeManifest });
+```
+
+An explicit manifest replaces file discovery. Vite generates the client
+manifest and route types from it; the server loads the same route modules.
+Keep `routesDir` consistent across these entrypoints.
+
+The scaffold's client entry imports `hydrate` from
+`virtual:isomorphic-react/client`; the Vite plugin binds it to the generated
+manifest. Existing integrations may continue to use individual packages and
+the low-level `hydrateApp` API.
 
 ## Project layout
 

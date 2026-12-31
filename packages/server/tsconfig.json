@@ -5,7 +5,8 @@
     "noEmit": true,
     "baseUrl": "../..",
     "paths": {
-      "@szaranger/isomorphic-react-core": ["packages/core/src/index.ts"]
+      "@szaranger/isomorphic-react-core": ["packages/core/src/index.ts"],
+      "@szaranger/isomorphic-react-routing": ["packages/routing/src/index.tsx"]
     }
   },
   "include": ["src/**/*"]

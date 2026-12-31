@@ -61,11 +61,7 @@ const files = {
       react: "^19.3.1",
       "react-dom": "^19.3.1",
       "react-router-dom": "^7.18.8",
-      "@szaranger/isomorphic-react-adapter-node": "^0.1.0",
-      "@szaranger/isomorphic-react-client": "^0.1.0",
-      "@szaranger/isomorphic-react-core": "^0.1.0",
-      "@szaranger/isomorphic-react-server": "^0.1.0",
-      "@szaranger/isomorphic-react-vite": "^0.1.0"
+      "@szaranger/isomorphic-react": "^0.1.0"
     },
     devDependencies: {
       "@types/node": "^20.17.30",
@@ -78,7 +74,7 @@ const files = {
   }, null, 2) + "\n",
   ".env.example": "PORT=3000\nBASE_URL=/\n",
   "vite.config.ts": `import { defineConfig } from "vite";
-import { isomorphicReact } from "@szaranger/isomorphic-react-vite";
+import { isomorphicReact } from "@szaranger/isomorphic-react/vite";
 
 export default defineConfig({
   base: process.env.BASE_URL || "/",
@@ -118,7 +114,10 @@ export default defineConfig({
   export const routeModules: Record<string, () => Promise<unknown>>;
 }
 `,
-  "src/virtual-modules.d.ts": `declare module "virtual:isomorphic-react/routes";
+  "src/virtual-modules.d.ts": `declare module "virtual:isomorphic-react/client" {
+  import type { HydrateRoutesOptions } from "@szaranger/isomorphic-react/client";
+  export function hydrate(options?: Omit<HydrateRoutesOptions, "routeManifest" | "routeModules">): void;
+}
 `,
   ".gitignore": "node_modules/\ndist/\nlib/\n*.log\n.env\n.env.*\n!.env.example\n",
   "src/shared/components/Layout.tsx": `import type { PropsWithChildren, ReactNode } from "react";
@@ -243,39 +242,10 @@ export default function NotFound() {
   );
 }
 `,
-  "src/shared/manifest-routes.tsx": `export { manifestToRouteObjects, type RouteModuleLike } from "@szaranger/isomorphic-react-server/manifest-routes";
-`,
-  "src/shared/routes.tsx": `import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { routeManifest, routeModules } from "virtual:isomorphic-react/routes";
-import { manifestToRouteObjects } from "./manifest-routes.js";
-
-export function getRoutes() {
-  return manifestToRouteObjects(routeManifest.routes as never, routeModules as never);
-}
-
-export function AppRoutes({ initialEntries = ["/"] }: { initialEntries?: string[] }) {
-  return <RouterProvider router={createMemoryRouter(getRoutes(), { initialEntries })} />;
-}
-`,
-  "src/client/entry.tsx": `import { StrictMode } from "react";
-import { hydrateRoot } from "react-dom/client";
-import { RouterProvider, createBrowserRouter } from "react-router-dom";
-import { getRoutes } from "../shared/routes.js";
+  "src/client/entry.tsx": `import { hydrate } from "virtual:isomorphic-react/client";
 import "./styles.css";
 
-const container = document.getElementById("app");
-if (!container) throw new Error("App container #app not found");
-
-const router = createBrowserRouter(getRoutes(), {
-  hydrationData: (window as any).__STATIC_ROUTER_DATA__,
-});
-
-hydrateRoot(
-  container,
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+hydrate();
 `,
   "src/client/styles.css": `:root {
   color-scheme: light;
@@ -442,8 +412,8 @@ import {
   createNodeApp,
   startNodeServer,
   tryServeStaticFile,
-} from "@szaranger/isomorphic-react-adapter-node";
-import { createWebHandler } from "@szaranger/isomorphic-react-server";
+} from "@szaranger/isomorphic-react/node";
+import { createWebHandler } from "@szaranger/isomorphic-react/server";
 
 const rootDir = process.cwd();
 const routesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../routes");
@@ -465,7 +435,7 @@ if (isDev) {
   console.log("server listening", server.port);
 }
 `,
-  "src/server/generate.ts": `import { createWebHandler } from "@szaranger/isomorphic-react-server";
+  "src/server/generate.ts": `import { createWebHandler } from "@szaranger/isomorphic-react/server";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -521,7 +491,6 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - \`src/routes/\` — file-based routes (\`index.tsx\`, \`about.tsx\`, \`users/[id].tsx\`, \`_404.tsx\`)
 - \`src/shared/components/\` — shared UI components
-- \`src/shared/routes.tsx\` — router wiring
 - \`src/client/entry.tsx\` — client hydration entry
 - \`src/client/styles.css\` — global styles
 - \`src/server/server.tsx\` — dev/production server
@@ -534,6 +503,7 @@ Create a file in \`src/routes\`. For example, \`src/routes/hello.tsx\` becomes \
 For data loading, export a \`loader\` and read it with \`useLoaderData\` (see \`src/routes/users/[id].tsx\`).
 
 Import routing components, hooks, and types from \`react-router-dom\`.
+The framework owns the route manifest and router; do not construct a data router.
 
 ## Environment
 

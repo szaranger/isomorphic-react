@@ -13,7 +13,9 @@ export type {
   RouteSearchProps,
   SearchValidator,
 } from "./router.js";
+export { defineRoutes } from "./router.js";
 export { scanRouteFiles } from "./route-scan.js";
+export { serializeData } from "./serialization.js";
 
 export type { HandleRequest, RuntimeContext } from "./runtime.js";
 export { FrameworkError } from "./errors.js";

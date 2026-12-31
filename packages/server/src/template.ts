@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { serializeData } from "@szaranger/isomorphic-react-core";
 
 export type ClientScriptsOptions = {
   isDev: boolean;
@@ -60,7 +61,8 @@ export function documentStart(options: { title?: string; lang?: string } = {}): 
 }
 
 export function documentEnd(scripts: string, hydrationData?: unknown): string {
-  const dataScript = hydrationData === undefined ? "" : `\n    ${serializeHydrationData(hydrationData)}`;
+  const dataScript =
+    hydrationData === undefined ? "" : `\n    ${serializeHydrationData(hydrationData)}`;
   const scriptsBlock = scripts ? `\n${scripts}` : "";
   return `</div>${dataScript}${scriptsBlock}
   </body>
@@ -69,7 +71,7 @@ export function documentEnd(scripts: string, hydrationData?: unknown): string {
 
 function serializeHydrationData(data: unknown): string {
   // Escape for safe embedding inside a <script> tag.
-  const json = JSON.stringify(data)
+  const json = serializeData(data)
     .replaceAll("<", "\\u003c")
     .replaceAll(">", "\\u003e")
     .replaceAll("&", "\\u0026")

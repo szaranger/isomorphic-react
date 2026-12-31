@@ -1,8 +1,14 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type { RouteManifest } from "@szaranger/isomorphic-react-core";
 import { type ReactElement, StrictMode } from "react";
 import { renderToReadableStream } from "react-dom/server";
-import { StaticRouterProvider, createStaticHandler, createStaticRouter, isRouteErrorResponse } from "react-router-dom";
+import {
+  StaticRouterProvider,
+  createStaticHandler,
+  createStaticRouter,
+  isRouteErrorResponse,
+} from "react-router-dom";
 import { loadRoutesFromDir } from "./route-loader.js";
 import { documentEnd, documentStart, getClientScripts } from "./template.js";
 
@@ -10,15 +16,25 @@ export type WebRequestHandler = (request: Request) => Promise<Response>;
 
 export type CreateWebHandlerOptions = {
   routesDir: string;
+  routeManifest?: RouteManifest;
   rootDir?: string;
   isDev?: boolean;
   base?: string;
   onError?: (error: unknown, phase: "render" | "handler") => void;
 };
 
-export async function createWebHandler(options: CreateWebHandlerOptions): Promise<WebRequestHandler> {
-  const { routesDir, rootDir = process.cwd(), isDev = false, base = "/", onError } = options;
-  const { routes, isNotFoundPath } = await loadRoutesFromDir(routesDir);
+export async function createWebHandler(
+  options: CreateWebHandlerOptions,
+): Promise<WebRequestHandler> {
+  const {
+    routesDir,
+    routeManifest,
+    rootDir = process.cwd(),
+    isDev = false,
+    base = "/",
+    onError,
+  } = options;
+  const { routes, isNotFoundPath } = await loadRoutesFromDir(routesDir, routeManifest);
   const staticHandler = createStaticHandler(routes);
 
   return async (request: Request): Promise<Response> => {
@@ -121,7 +137,9 @@ function textStream(text: string): ReadableStream<Uint8Array> {
   });
 }
 
-function concatReadableStreams(...streams: ReadableStream<Uint8Array>[]): ReadableStream<Uint8Array> {
+function concatReadableStreams(
+  ...streams: ReadableStream<Uint8Array>[]
+): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
@@ -157,11 +175,16 @@ function getResponseStatus(context: { statusCode: number; errors?: unknown }): n
   return status;
 }
 
-function getHydrationData(context: { loaderData?: unknown; actionData?: unknown; errors?: unknown }): unknown {
+function getHydrationData(context: {
+  loaderData?: unknown;
+  actionData?: unknown;
+  errors?: unknown;
+}): unknown {
   const loaderData = context.loaderData ?? {};
   const actionData = context.actionData ?? {};
   const errors = context.errors;
-  const hasErrors = errors && typeof errors === "object" && Object.keys(errors as object).length > 0;
+  const hasErrors =
+    errors && typeof errors === "object" && Object.keys(errors as object).length > 0;
   return {
     loaderData,
     actionData,
@@ -172,8 +195,14 @@ function getHydrationData(context: { loaderData?: unknown; actionData?: unknown;
 function serializeErrors(errors: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(errors)) {
-    if (value instanceof Error) {
-      out[key] = { message: value.message, stack: undefined, __type: "Error" };
+    if (isRouteErrorResponse(value)) {
+      out[key] = {
+        status: value.status,
+        statusText: value.statusText,
+        ...(value.data !== undefined ? { data: value.data } : {}),
+      };
+    } else if (value instanceof Error) {
+      out[key] = { message: value.message, __type: "Error" };
     } else {
       out[key] = value;
     }

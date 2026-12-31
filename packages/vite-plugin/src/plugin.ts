@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { IsomorphicReactConfig, RouteDefinition } from "@szaranger/isomorphic-react-core";
+import {
+  type IsomorphicReactConfig,
+  type RouteDefinition,
+  type RouteManifest,
+  defineRoutes,
+} from "@szaranger/isomorphic-react-core";
 import { scanRoutes } from "./routes/scan.js";
 
 export type IsomorphicReactViteOptions = {
@@ -9,10 +14,14 @@ export type IsomorphicReactViteOptions = {
   routesDir?: string;
   /** Generate route path types to this file (relative to root). Set false to disable. */
   typegen?: string | false;
+  /** Override file discovery with a framework route manifest. */
+  routeManifest?: RouteManifest;
 };
 
 const VIRTUAL_ROUTES_ID = "virtual:isomorphic-react/routes";
 const RESOLVED_VIRTUAL_ROUTES_ID = `\0${VIRTUAL_ROUTES_ID}`;
+const VIRTUAL_CLIENT_ID = "virtual:isomorphic-react/client";
+const RESOLVED_VIRTUAL_CLIENT_ID = `\0${VIRTUAL_CLIENT_ID}`;
 
 /**
  * Vite plugin for Isomorphic React.
@@ -25,10 +34,16 @@ export function isomorphicReact(options: IsomorphicReactViteOptions = {}) {
   const routesDir = options.routesDir ?? options.config?.routesDir ?? "src/routes";
   const typegen = options.typegen ?? "src/routes.gen.d.ts";
 
+  function getManifest() {
+    return options.routeManifest
+      ? defineRoutes(options.routeManifest.routes)
+      : { routes: scanRoutes({ routesDir: path.resolve(process.cwd(), routesDir) }) };
+  }
+
   function writeTypegen() {
     if (typegen === false) return;
     const absRoutesDir = path.resolve(process.cwd(), routesDir);
-    const manifest = { routes: scanRoutes({ routesDir: absRoutesDir }) };
+    const manifest = getManifest();
     const outPath = path.resolve(process.cwd(), typegen);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, renderRouteTypes(manifest.routes, absRoutesDir, outPath));
@@ -66,14 +81,24 @@ export function isomorphicReact(options: IsomorphicReactViteOptions = {}) {
 
     resolveId(id: string) {
       if (id === VIRTUAL_ROUTES_ID) return RESOLVED_VIRTUAL_ROUTES_ID;
+      if (id === VIRTUAL_CLIENT_ID) return RESOLVED_VIRTUAL_CLIENT_ID;
       return undefined;
     },
 
     load(id: string) {
+      if (id === RESOLVED_VIRTUAL_CLIENT_ID) {
+        return [
+          'import { hydrateRoutes } from "@szaranger/isomorphic-react/client";',
+          'import { routeManifest, routeModules } from "virtual:isomorphic-react/routes";',
+          "export function hydrate(options = {}) {",
+          "  return hydrateRoutes({ ...options, routeManifest, routeModules });",
+          "}",
+        ].join("\n");
+      }
       if (id !== RESOLVED_VIRTUAL_ROUTES_ID) return undefined;
 
       const absRoutesDir = path.resolve(process.cwd(), routesDir);
-      const manifest = { routes: scanRoutes({ routesDir: absRoutesDir }) };
+      const manifest = getManifest();
       const files = collectFiles(manifest.routes);
 
       const imports = files

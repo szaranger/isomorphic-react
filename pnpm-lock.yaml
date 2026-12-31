@@ -4,16 +4,23 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@szaranger/isomorphic-react-core': link:./packages/core
+  '@szaranger/isomorphic-react-routing': link:./packages/routing
+
 importers:
 
   .:
     dependencies:
       '@szaranger/isomorphic-react-client':
         specifier: file:packages/client
-        version: link:packages/client
+        version: file:packages/client(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@szaranger/isomorphic-react-core':
-        specifier: file:packages/core
+        specifier: link:packages/core
         version: link:packages/core
+      '@szaranger/isomorphic-react-routing':
+        specifier: link:packages/routing
+        version: link:packages/routing
       pino:
         specifier: ^9.9.0
         version: 9.14.0
@@ -79,8 +86,8 @@ importers:
   packages/adapter-node:
     dependencies:
       '@szaranger/isomorphic-react-core':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: link:../core
+        version: link:../core
       vite:
         specifier: ^5.0.0 || ^6.0.0
         version: 5.4.21(@types/node@20.19.43)
@@ -88,8 +95,11 @@ importers:
   packages/client:
     dependencies:
       '@szaranger/isomorphic-react-core':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: link:../core
+        version: link:../core
+      '@szaranger/isomorphic-react-routing':
+        specifier: link:../routing
+        version: link:../routing
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -104,11 +114,56 @@ importers:
 
   packages/create-app: {}
 
+  packages/isomorphic-react:
+    dependencies:
+      '@szaranger/isomorphic-react-adapter-node':
+        specifier: ^0.1.1
+        version: link:../adapter-node
+      '@szaranger/isomorphic-react-client':
+        specifier: ^0.1.1
+        version: link:../client
+      '@szaranger/isomorphic-react-core':
+        specifier: link:../core
+        version: link:../core
+      '@szaranger/isomorphic-react-server':
+        specifier: ^0.1.1
+        version: link:../server
+      '@szaranger/isomorphic-react-vite':
+        specifier: ^0.1.1
+        version: link:../vite-plugin
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+      react-router-dom:
+        specifier: ^7.0.0
+        version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      vite:
+        specifier: ^5.0.0 || ^6.0.0
+        version: 5.4.21(@types/node@20.19.43)
+
+  packages/routing:
+    dependencies:
+      '@szaranger/isomorphic-react-core':
+        specifier: link:../core
+        version: link:../core
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-router-dom:
+        specifier: ^7.0.0
+        version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
   packages/server:
     dependencies:
       '@szaranger/isomorphic-react-core':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: link:../core
+        version: link:../core
+      '@szaranger/isomorphic-react-routing':
+        specifier: link:../routing
+        version: link:../routing
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -122,8 +177,8 @@ importers:
   packages/vite-plugin:
     dependencies:
       '@szaranger/isomorphic-react-core':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: link:../core
+        version: link:../core
       vite:
         specifier: ^5.0.0 || ^6.0.0
         version: 5.4.21(@types/node@20.19.43)
@@ -671,9 +726,13 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@szaranger/isomorphic-react-core@0.1.0':
-    resolution: {integrity: sha512-cjMxOkYCjAEYKgX+MiBOwQqieHUUuXFzD/At8QyUC/4AdwQBe9ZPUu0KE+D1Tx2MTeZV3QqHX3jPVWrlH4LZFg==}
+  '@szaranger/isomorphic-react-client@file:packages/client':
+    resolution: {directory: packages/client, type: directory}
     engines: {node: '>=20.11.0'}
+    peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
+      react-router-dom: ^7.0.0
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -1736,7 +1795,13 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
 
-  '@szaranger/isomorphic-react-core@0.1.0': {}
+  '@szaranger/isomorphic-react-client@file:packages/client(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@szaranger/isomorphic-react-core': link:packages/core
+      '@szaranger/isomorphic-react-routing': link:packages/routing
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-router-dom: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   '@testing-library/dom@10.4.2':
     dependencies:
