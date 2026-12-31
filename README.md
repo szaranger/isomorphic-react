@@ -157,13 +157,24 @@ npm run test:e2e
 - `tests/unit/` - Vitest + RTL + Supertest tests
 - `tests/e2e/` - Playwright smoke tests
 
+## AI / agent workflow
+
+The repo includes agent-friendly context and reusable workflows:
+
+- [`AGENTS.md`](AGENTS.md) - repo runbook (commands, boundaries, validation, conventions)
+- [`.agents/skills/`](.agents/skills/) - portable project skills (`add-route`, `add-package`, `release-packages`, `triage-issue`) with compatibility symlinks for OpenCode/Claude-style skill discovery
+- [`docs/agents/architecture.md`](docs/agents/architecture.md) - quick "where to change what" map
+
 ## Docs
 
 - [Website](https://szaranger.github.io/isomorphic-react/) - project overview and quick start
 - [Usage guide](docs/usage.md) - create an app, run dev, build for SSR, and generate static output
 - [Architecture](docs/architecture/) - routing, current state, and target architecture notes
+- [Agent architecture map](docs/agents/architecture.md) - quick package/runtime navigation for contributors and agents
 - [Migration roadmap](docs/migration/roadmap.md) - planned migration and framework evolution
 - [ADRs](docs/adr/) - architecture decisions and tradeoffs
+
+The docs site is also served inside the app at `/docs/` (`npm run dev`, or `npm run build && npm start`). `npm run build` copies `docs/` into `dist/client/docs/`.
 
 ## License
 

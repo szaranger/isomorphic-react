@@ -1,4 +1,6 @@
+import { createReadStream, existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { startNodeServer, tryServeStaticFile } from "../../packages/adapter-node/src/index.js";
 import { createWebHandler } from "../../packages/server/src/web-handler.js";
@@ -43,8 +45,10 @@ async function main(): Promise<void> {
   });
 
   const clientDir = path.resolve(rootDir, "dist/client");
+  const docsDir = path.resolve(rootDir, "docs");
   const server = await startNodeServer(
-    async (request) => tryServeStaticFile(request, { clientDir }) ?? webHandler(request),
+    async (request) =>
+      tryServeStaticFile(request, { clientDir }) ?? tryServeDocs(request, docsDir) ?? webHandler(request),
     { port: config.port },
   );
   logger.info({ port: server.port, env: config.nodeEnv }, "server listening");
@@ -79,6 +83,41 @@ function installShutdown(onShutdown: (signal: string) => void, logger: ReturnTyp
   };
   process.on("SIGINT", () => handler("SIGINT"));
   process.on("SIGTERM", () => handler("SIGTERM"));
+}
+
+function tryServeDocs(request: Request, docsDir: string): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  const pathname = decodeURIComponent(url.pathname);
+  if (pathname === "/docs") {
+    return new Response(null, { status: 302, headers: { location: "/docs/" } });
+  }
+  if (!pathname.startsWith("/docs/")) return null;
+  const rel = pathname.slice("/docs/".length) || "index.html";
+  const filePath = path.resolve(docsDir, rel);
+  if (!filePath.startsWith(docsDir) || !existsSync(filePath)) return null;
+  const stat = statSync(filePath);
+  if (!stat.isFile()) return null;
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType =
+    ext === ".html" ? "text/html; charset=utf-8" :
+    ext === ".css" ? "text/css; charset=utf-8" :
+    ext === ".js" ? "text/javascript; charset=utf-8" :
+    ext === ".svg" ? "image/svg+xml" :
+    ext === ".png" ? "image/png" :
+    ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" :
+    ext === ".webp" ? "image/webp" :
+    ext === ".json" || ext === ".map" ? "application/json; charset=utf-8" :
+    ext === ".woff" ? "font/woff" :
+    ext === ".woff2" ? "font/woff2" :
+    "application/octet-stream";
+  const headers = new Headers({
+    "content-type": contentType,
+    "content-length": String(stat.size),
+    "cache-control": "public, max-age=3600",
+  });
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  return new Response(Readable.toWeb(createReadStream(filePath)) as unknown as ReadableStream, { status: 200, headers });
 }
 
 function toError(error: unknown): Error {
