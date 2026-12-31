@@ -105,6 +105,13 @@
       }
       .nav-links a { text-decoration: none; transition: color 0.2s ease; }
       .nav-links a:hover { color: var(--ink); }
+      .nav-github {
+        gap: 8px;
+        padding: 9px 16px;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+      .nav-github svg { width: 15px; height: 15px; }
       .btn {
         display: inline-flex;
         align-items: center;
@@ -524,6 +531,57 @@
         border-radius: 4px;
       }
 
+      .docs-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .doc-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: linear-gradient(180deg, rgba(40,44,52,0.96) 0%, rgba(32,35,42,0.92) 100%);
+        padding: 28px 26px;
+        border: 1px solid rgba(97,218,251,0.12);
+        border-radius: 14px;
+        text-decoration: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+        min-height: 100%;
+      }
+      .doc-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.28), 0 0 0 1px rgba(97,218,251,0.12);
+        border-color: rgba(97,218,251,0.32);
+      }
+      .doc-card .doc-kicker {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--clay);
+      }
+      .doc-card h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+      .doc-card p {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 14px;
+        line-height: 1.75;
+      }
+      .doc-card .doc-link {
+        margin-top: auto;
+        padding-top: 10px;
+        font-size: 13px;
+        color: #9be8ff;
+        font-family: "IBM Plex Mono", monospace;
+      }
+
       .cta { padding: 96px 0 72px; }
       .cta-box {
         background:
@@ -612,6 +670,7 @@
         .hero-grid, .section-header, .two-col, .cta-box { grid-template-columns: 1fr; }
         .section-header p { justify-self: start; }
         .features { grid-template-columns: 1fr; }
+        .docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .code-panel { transform: none; }
       }
       @media (max-width: 680px) {
@@ -621,6 +680,7 @@
         .section, .cta { padding: 64px 0; }
         .cta-box { padding: 40px 28px; }
         .arch { grid-template-columns: 1fr; gap: 28px; }
+        .docs-grid { grid-template-columns: 1fr; }
         .hero-lead { font-size: 17px; }
         .strip-items span:not(:last-child)::after { display: none; }
       }
@@ -636,9 +696,11 @@
         <ul class="nav-links">
           <li><a href="#features">Features</a></li>
           <li><a href="#stack">Stack</a></li>
+          <li><a href="#framework-fit">Framework fit</a></li>
           <li><a href="#quick-start">Quick start</a></li>
+          <li><a href="#docs">Docs</a></li>
           <li>
-            <a class="btn btn-primary" href="https://github.com/szaranger/isomorphic-react">
+            <a class="btn btn-primary nav-github" href="https://github.com/szaranger/isomorphic-react">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10Z"/></svg>
               View on GitHub
             </a>
@@ -791,6 +853,63 @@
       </div>
     </section>
 
+    <section class="section" id="framework-fit" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="label">Choose your framework</p>
+            <h2>A focused React stack, not a one-size-fits-all answer.</h2>
+          </div>
+          <p>
+            Choose isomorphic-react when you want file-based routes, route loaders and actions,
+            SSR or static output, and Vite in a framework that keeps React Router and Web
+            standards at its foundation.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <span class="feature-num">A GOOD FIT</span>
+            <h3>You want control over the app runtime</h3>
+            <p>
+              Build a React app with framework-managed routing, data, rendering, and hydration,
+              while keeping the server boundary explicit and using the Node adapter when you
+              need a server.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">COMPARE</span>
+            <h3>Prefer a broader integrated ecosystem?</h3>
+            <p>
+              Consider <a href="https://nextjs.org/">Next.js</a> if its conventions and
+              ecosystem are a better match for your application.
+            </p>
+            <p>
+              Consider <a href="https://reactrouter.com/">React Router v7</a> if you want to
+              use its framework mode and conventions directly.
+            </p>
+          </article>
+          <article class="feature">
+            <span class="feature-num">COMPARE</span>
+            <h3>Have a different application shape?</h3>
+            <p>
+              Consider <a href="https://tanstack.com/start/latest">TanStack Start</a> if its
+              TanStack-centered full-stack approach fits your app.
+            </p>
+            <p>
+              Consider <a href="https://astro.build/">Astro</a> for a content-first site that
+              suits its islands and multi-framework model.
+            </p>
+          </article>
+        </div>
+        <p style="margin:28px 0 0;color:var(--ink-muted);">
+          Isomorphic React is evolving. Review the
+          <a href="https://github.com/szaranger/isomorphic-react/blob/main/docs/usage.md#choosing-isomorphic-react">framework choice guide</a>
+          and current examples before adopting it for production.
+        </p>
+      </div>
+    </section>
+
     <section class="section" id="quick-start" style="padding-top: 0;">
       <div class="wrap">
         <div class="section-header">
@@ -858,6 +977,71 @@
       </div>
     </section>
 
+    <section class="section" id="docs" style="padding-top: 0;">
+      <div class="wrap">
+        <div class="section-header">
+          <div>
+            <p class="label">Documentation</p>
+            <h2>Browse the project docs.</h2>
+          </div>
+          <p>
+            Setup instructions, architecture notes, migration plans, and contributor references.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/usage.md">
+            <span class="doc-kicker">Getting started</span>
+            <h3>Usage</h3>
+            <p>Create an app, run dev, build for SSR, and generate static output with the CLI.</p>
+            <span class="doc-link">Read guide &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/architecture/current-state.md">
+            <span class="doc-kicker">Architecture</span>
+            <h3>Current state</h3>
+            <p>See the repository layout, runtime lifecycle, and current framework limitations.</p>
+            <span class="doc-link">Read assessment &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/architecture/routing.md">
+            <span class="doc-kicker">Architecture</span>
+            <h3>Routing</h3>
+            <p>Learn the route file conventions, matching order, conflict checks, and search validation.</p>
+            <span class="doc-link">Read routing notes &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/architecture/target-architecture.md">
+            <span class="doc-kicker">Architecture</span>
+            <h3>Target architecture</h3>
+            <p>Review the intended package boundaries, routing model, rendering, and SSG design.</p>
+            <span class="doc-link">Read target design &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/migration/roadmap.md">
+            <span class="doc-kicker">Migration</span>
+            <h3>Roadmap</h3>
+            <p>Follow the migration plan and framework evolution from boilerplate to packages.</p>
+            <span class="doc-link">View roadmap &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/adr/0001-public-contract.md">
+            <span class="doc-kicker">Decision record</span>
+            <h3>Public contract</h3>
+            <p>Read the compatibility policy for the framework's public API and package boundaries.</p>
+            <span class="doc-link">Read ADR 0001 &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/agents/domain.md">
+            <span class="doc-kicker">Contributor reference</span>
+            <h3>Domain docs</h3>
+            <p>Find the project vocabulary, domain-document layout, and architecture decision guidance.</p>
+            <span class="doc-link">Read contributor notes &rarr;</span>
+          </a>
+          <a class="doc-card" href="https://github.com/szaranger/isomorphic-react/blob/main/docs/agents/issue-tracker.md">
+            <span class="doc-kicker">Contributor reference</span>
+            <h3>Issue tracker</h3>
+            <p>Review how project issues and pull requests are organized and used for triage.</p>
+            <span class="doc-link">Read tracker notes &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section class="cta">
       <div class="wrap">
         <div class="cta-box">
@@ -869,7 +1053,7 @@
             <p>No vendor lock-in. No magic black box. Just a clean, modern SSR/SSG foundation you can read, fork, and ship.</p>
             <div class="cta-actions">
               <a class="btn btn-light" href="https://github.com/szaranger/isomorphic-react">Star on GitHub</a>
-              <a class="btn btn-ghost" href="https://github.com/szaranger/isomorphic-react/blob/main/README.md">Read the docs</a>
+              <a class="btn btn-ghost" href="#docs">Browse docs</a>
             </div>
           </div>
         </div>
@@ -883,6 +1067,7 @@
           <div>Built by <a href="https://github.com/szaranger">Sean Amarasinghe</a>.</div>
         </div>
         <div class="footer-links">
+          <a href="#docs">Docs</a>
           <a href="https://github.com/szaranger/isomorphic-react">GitHub</a>
           <a href="https://github.com/szaranger/isomorphic-react/issues">Issues</a>
           <a href="https://github.com/szaranger/isomorphic-react/blob/main/LICENSE">MIT License</a>
