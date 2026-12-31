@@ -21,6 +21,15 @@ npm install
 npm run dev
 ```
 
+To add isomorphic-react files to an existing (non-empty) project:
+
+```bash
+npx create-isomorphic-react-app --init
+npm install
+```
+
+`--init` skips files that already exist and merges missing `package.json` scripts/dependencies, so review the result (especially `vite.config.ts`, scripts, and server entry) before running.
+
 For an existing generated app that repeatedly restarts, update its `package.json`:
 
 ```json

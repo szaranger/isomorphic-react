@@ -1,5 +1,15 @@
 # Usage
 
+## Create / add to a project
+
+```bash
+# new app
+npx create-isomorphic-react-app my-app
+
+# add to an existing project (skips existing files, merges package.json)
+npx create-isomorphic-react-app --init
+```
+
 ## Dev
 
 ```bash
@@ -61,7 +71,48 @@ Route modules may export:
 - `default` component
 - `loader` (React Router data loader)
 - `action` (React Router action)
+- `validateSearch` (parse and validate URL query parameters)
 - `ErrorBoundary`
+
+### Typed search parameters
+
+Export a synchronous `validateSearch(URLSearchParams)` function. The framework
+uses it before loaders/actions on the server and client, and passes its result to
+the route component as `search`. Throw a `Response` with status `400` to reject
+invalid query strings.
+
+```tsx
+import type {
+  RouteActionArgs,
+  RouteLoaderArgs,
+  RouteSearchProps,
+} from "@szaranger/isomorphic-react-core";
+
+export function validateSearch(params: URLSearchParams) {
+  const page = Number(params.get("page") ?? 1);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new Response("Invalid page", { status: 400 });
+  }
+  return { page };
+}
+
+export function loader({ search }: RouteLoaderArgs<typeof validateSearch>) {
+  return { page: search.page };
+}
+
+export function action({ search }: RouteActionArgs<typeof validateSearch>) {
+  return { updatedPage: search.page };
+}
+
+export default function Results({ search }: RouteSearchProps<typeof validateSearch>) {
+  return <p>Page {search.page}</p>;
+}
+```
+
+The validator return type is inferred by both helper types. Vite type generation
+also adds `RouteSearchByPath` and `RouteSearch<"/route">` to `src/routes.gen.d.ts`.
+Validators run during rendering as well, so keep them deterministic and
+side-effect-free.
 
 ## Project layout
 

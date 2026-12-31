@@ -3,11 +3,17 @@ import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
+const init = args.includes("--init") || args.includes("init");
+
 if (args.includes("--help") || args.includes("-h")) {
   console.log("Usage: create-isomorphic-react-app [dir]");
+  console.log("       create-isomorphic-react-app --init [dir]");
   console.log("");
   console.log("Create a new isomorphic React app in the given directory.");
-  console.log("If dir is omitted, the current directory must be empty.");
+  console.log("If dir is omitted, the current directory is used.");
+  console.log("");
+  console.log("Options:");
+  console.log("  --init    Add isomorphic-react files to an existing project (skips existing files, merges package.json)");
   process.exit(0);
 }
 
@@ -19,7 +25,7 @@ if (args.includes("--version") || args.includes("-v")) {
   process.exit(0);
 }
 
-const target = args.find((arg) => !arg.startsWith("-")) ?? ".";
+const target = args.find((arg) => !arg.startsWith("-") && arg !== "init") ?? ".";
 
 const root = path.resolve(process.cwd(), target);
 if (fs.existsSync(root)) {
@@ -27,8 +33,9 @@ if (fs.existsSync(root)) {
     console.error(`Target is not a directory: ${root}`);
     process.exit(1);
   }
-  if (fs.readdirSync(root).length > 0) {
+  if (!init && fs.readdirSync(root).length > 0) {
     console.error(`Target directory is not empty: ${root}`);
+    console.error("Use --init to add isomorphic-react to an existing project.");
     process.exit(1);
   }
 }
@@ -537,10 +544,52 @@ Copy \`.env.example\` if you need to customize:
 `
 };
 
+const created = [];
+const skipped = [];
+const merged = [];
+
 for (const [file, content] of Object.entries(files)) {
   const full = path.join(root, file);
   fs.mkdirSync(path.dirname(full), { recursive: true });
+
+  if (file === "package.json" && init && fs.existsSync(full)) {
+    const existing = JSON.parse(fs.readFileSync(full, "utf8"));
+    const template = JSON.parse(content);
+    for (const section of ["scripts", "dependencies", "devDependencies"]) {
+      if (!template[section]) continue;
+      existing[section] = existing[section] || {};
+      for (const [key, value] of Object.entries(template[section])) {
+        if (!(key in existing[section])) existing[section][key] = value;
+      }
+    }
+    if (existing.type === undefined) existing.type = template.type;
+    fs.writeFileSync(full, JSON.stringify(existing, null, 2) + "\n");
+    merged.push(file);
+    continue;
+  }
+
+  if (init && fs.existsSync(full)) {
+    skipped.push(file);
+    continue;
+  }
+
+  // In init mode, don't create a scaffold README for an existing project.
+  if (init && file === "README.md") {
+    skipped.push(file + " (init mode)");
+    continue;
+  }
+
   fs.writeFileSync(full, content);
+  created.push(file);
 }
 
-console.log(`Created ${root}`);
+if (init) {
+  console.log(`Initialized isomorphic-react in ${root}`);
+  if (created.length) console.log(`  created: ${created.join(", ")}`);
+  if (merged.length) console.log(`  merged:  ${merged.join(", ")}`);
+  if (skipped.length) console.log(`  skipped (already exist): ${skipped.join(", ")}`);
+  console.log("");
+  console.log("Next: npm install && npm run dev");
+} else {
+  console.log(`Created ${root}`);
+}
